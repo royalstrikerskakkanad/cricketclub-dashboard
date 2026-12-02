@@ -120,6 +120,26 @@
           <span>Sign In</span>
         </button>
       </form>
+
+      <!-- Quick Cloud Connect for Incognito / New Devices (Hidden automatically once connected) -->
+      <div id="login-cloud-connect-box" class="hidden mt-5 pt-4 border-t border-slate-800/80 space-y-2.5">
+        <div class="flex items-center justify-between text-[11px] text-amber-300">
+          <span class="font-semibold flex items-center gap-1.5">
+            <i data-lucide="cloud-off" class="w-3.5 h-3.5"></i>
+            <span>New / Incognito browser detected</span>
+          </span>
+          <button type="button" onclick="toggleLoginCloudInput()" class="text-gold-400 hover:underline font-bold">Connect Cloud</button>
+        </div>
+        <div id="login-cloud-input-wrap" class="hidden space-y-2">
+          <input type="url" id="login-cloud-url-input" placeholder="Paste Google Apps Script Web App URL..."
+            class="w-full px-3 py-2 rounded-xl bg-navy-800/90 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          <button type="button" onclick="connectCloudFromLogin()"
+            class="w-full py-2 px-3 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Connect &amp; Sync Live Data</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -710,6 +730,18 @@
                   Status: <span class="font-bold text-amber-600">Local Only</span> — Paste your Apps Script URL above and click Save &amp; Sync.
                 </div>
 
+                <!-- Permanent Incognito / Multi-Device Sync Notice -->
+                <div id="github-bake-banner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+                  <div class="text-[11px] text-amber-950 leading-relaxed">
+                    <strong>Want Incognito &amp; every new phone to auto-sync forever?</strong><br />
+                    Incognito browsers start with empty local storage. Copy the line below and replace <code>const DEFAULT_CLOUD_URL = '';</code> in your GitHub <code>index.html</code>:
+                  </div>
+                  <button type="button" onclick="copyDefaultCloudUrlLine()" class="w-full py-2 px-3 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="code-2" class="w-3.5 h-3.5 text-gold-400"></i>
+                    <span>Copy DEFAULT_CLOUD_URL Line for GitHub</span>
+                  </button>
+                </div>
+
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Send Test Email To</label>
                   <div class="flex gap-2">
@@ -1163,12 +1195,11 @@
     // CONSTANTS & CATEGORIES
     // =========================================================================
     // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW BEFORE UPLOADING TO GITHUB
-    // SO EVERY DEVICE (MOBILE & LAPTOP) SYNCS AUTOMATICALLY ON OPEN:
+    // SO EVERY DEVICE (MOBILE, LAPTOP & INCOGNITO) LIVE-SYNCS AUTOMATICALLY:
     const DEFAULT_CLOUD_URL = '';
     const CLOUD_URL_KEY = 'royal_strikers_cloud_url';
     const STORAGE_KEY = 'royal_strikers_portal_v3';
-    const ADMIN_RESET_LOCAL_FLAG = 'rs_admin_reset_v4';
-    const ADMIN_RESET_CLOUD_FLAG = 'rs_admin_cloud_reset_v4';
+    const LIVE_SYNC_INTERVAL_MS = 15000; // Auto-sync every 15 seconds
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     const INCOME_CATEGORIES = [
@@ -1198,9 +1229,14 @@
     let chartCategories = null;
     let chartMembers = null;
     let cloudPushTimer = null;
+    let liveSyncTimer = null;
+    let isCloudBusy = false;
+    let hasPulledFromCloud = false;
+    let lastCloudDataSignature = '';
 
     function createBlankProductionData() {
       return {
+        lastUpdated: 0,
         settings: {
           clubName: 'Royal Strikers Cricket Club',
           defaultMonthlyFee: 500,
@@ -1218,22 +1254,63 @@
       };
     }
 
-    function applyDefaultAdminPassword() {
-      if (!db) return;
-      if (!Array.isArray(db.users)) db.users = [];
-      const adminUser = db.users.find(u => u.role === 'admin');
-      if (adminUser) {
-        adminUser.username = 'admin';
-        adminUser.password = 'admin123';
-      } else {
-        db.users.unshift({
-          id: 'u_admin',
-          displayName: 'Club Admin',
-          username: 'admin',
-          password: 'admin123',
-          role: 'admin'
+    function isAnyModalOpen() {
+      return ['modal-monthly', 'modal-notify', 'modal-transaction', 'modal-member', 'modal-user', 'modal-confirm']
+        .some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
         });
+    }
+
+    function toggleLoginCloudInput() {
+      const wrap = document.getElementById('login-cloud-input-wrap');
+      if (wrap) {
+        wrap.classList.toggle('hidden');
+        if (!wrap.classList.contains('hidden')) {
+          document.getElementById('login-cloud-url-input').focus();
+        }
       }
+    }
+
+    async function connectCloudFromLogin() {
+      const input = document.getElementById('login-cloud-url-input');
+      const url = (input ? input.value : '').trim();
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        showToast('Please paste a valid Google Apps Script Web App URL.', 'error');
+        return;
+      }
+      localStorage.setItem(CLOUD_URL_KEY, url);
+      if (db && db.settings) db.settings.gasWebhookUrl = url;
+      saveDB(false);
+      const ok = await pullFromCloud(false);
+      if (ok) {
+        const box = document.getElementById('login-cloud-connect-box');
+        if (box) box.classList.add('hidden');
+      }
+    }
+
+    function copyDefaultCloudUrlLine() {
+      const url = getCloudUrl();
+      if (!url) {
+        showToast('Save your Google Apps Script Web App URL first.', 'error');
+        return;
+      }
+      const line = `const DEFAULT_CLOUD_URL = '${url}';`;
+      const ta = document.createElement('textarea');
+      ta.value = line;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copied! Replace line DEFAULT_CLOUD_URL in GitHub index.html.');
+    }
+
+    function updateGithubBakeBanner() {
+      const banner = document.getElementById('github-bake-banner');
+      if (!banner) return;
+      const hasUrl = !!getCloudUrl();
+      const isBaked = !!(DEFAULT_CLOUD_URL && DEFAULT_CLOUD_URL.trim());
+      banner.classList.toggle('hidden', !hasUrl || isBaked);
     }
 
     function getCloudUrl() {
@@ -1250,6 +1327,7 @@
       const lbl = document.getElementById('header-sync-label');
       const icon = document.getElementById('header-sync-icon');
       const loginStatus = document.getElementById('login-sync-status');
+      const loginConnectBox = document.getElementById('login-cloud-connect-box');
 
       if (dot && lbl) {
         if (status === 'syncing') {
@@ -1257,8 +1335,8 @@
           lbl.textContent = labelText || 'Syncing...';
           if (icon) icon.classList.add('animate-spin');
         } else if (status === 'synced') {
-          dot.className = 'w-2 h-2 rounded-full bg-pitch-500';
-          lbl.textContent = labelText || 'Cloud Synced';
+          dot.className = 'w-2 h-2 rounded-full bg-pitch-500 animate-pulse';
+          lbl.textContent = labelText || 'Live Sync On';
           if (icon) icon.classList.remove('animate-spin');
         } else if (status === 'error') {
           dot.className = 'w-2 h-2 rounded-full bg-rose-500';
@@ -1271,15 +1349,20 @@
         }
       }
 
+      if (loginConnectBox) {
+        loginConnectBox.classList.toggle('hidden', !!getCloudUrl());
+      }
+      updateGithubBakeBanner();
+
       if (loginStatus) {
         if (!getCloudUrl()) {
           loginStatus.classList.add('hidden');
         } else {
           loginStatus.classList.remove('hidden');
           if (status === 'syncing') {
-            loginStatus.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-sky-400 animate-spin"></i><span>Syncing club data from cloud...</span>`;
+            loginStatus.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-sky-400 animate-spin"></i><span>Syncing live club data...</span>`;
           } else if (status === 'synced') {
-            loginStatus.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5 text-pitch-500"></i><span>${labelText || 'Synced with Cloud'}</span>`;
+            loginStatus.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5 text-pitch-500"></i><span>${labelText || 'Live Cloud Synced'}</span>`;
           } else if (status === 'error') {
             loginStatus.innerHTML = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-400"></i><span>Offline — using local data</span>`;
           }
@@ -1309,11 +1392,6 @@
             db.settings.gasWebhookUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
           }
           if (db.settings.gasWebhookUrl) localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
-          if (!localStorage.getItem(ADMIN_RESET_LOCAL_FLAG)) {
-            applyDefaultAdminPassword();
-            localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
-            saveDB(false);
-          }
           return;
         }
       } catch (e) {
@@ -1322,12 +1400,14 @@
       db = createBlankProductionData();
       const savedCloud = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
       if (savedCloud) db.settings.gasWebhookUrl = savedCloud;
-      localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
       saveDB(false); // Never overwrite cloud with blank data on initial load
     }
 
     function saveDB(syncCloud = true) {
       try {
+        if (syncCloud && db) {
+          db.lastUpdated = Date.now();
+        }
         if (db && db.settings && db.settings.gasWebhookUrl) {
           localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
         }
@@ -1352,12 +1432,16 @@
         return false;
       }
 
-      updateCloudSyncUI('syncing', 'Syncing...');
+      if (isCloudBusy) return false;
+      isCloudBusy = true;
+      if (!silent) updateCloudSyncUI('syncing', 'Syncing...');
+
       try {
         const sep = url.includes('?') ? '&' : '?';
         const res = await fetch(`${url}${sep}action=load_db&t=${Date.now()}`, {
           method: 'GET',
-          redirect: 'follow'
+          redirect: 'follow',
+          cache: 'no-store'
         });
         const text = await res.text();
         let parsed;
@@ -1370,38 +1454,50 @@
           return false;
         }
 
+        hasPulledFromCloud = true;
+
         if (parsed && parsed.empty) {
-          updateCloudSyncUI('synced', 'Cloud Connected');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Cloud Connected</span> — Google Drive file is empty. Click <b>Push to Cloud</b> on your laptop to upload your data.`;
-          if (!silent) showToast('Cloud connected (Drive is empty — click Push to Cloud from your laptop).', 'info');
+          updateCloudSyncUI('synced', 'Live Sync On');
+          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Cloud Connected</span> — Google Drive file is empty. Click <b>Push to Cloud</b> on your main device to upload your data.`;
+          if (!silent) showToast('Cloud connected (Drive is empty — click Push to Cloud from your main device).', 'info');
           return true;
         }
 
         if (parsed && parsed.settings && Array.isArray(parsed.users) && Array.isArray(parsed.members)) {
+          const newSig = JSON.stringify({
+            lu: parsed.lastUpdated || 0,
+            m: parsed.members.length,
+            t: parsed.transactions.length,
+            u: parsed.users.length,
+            mc: Object.keys(parsed.monthlyContributions || {}).length,
+            cn: parsed.settings.clubName
+          });
+
+          const dataChanged = newSig !== lastCloudDataSignature || !silent;
+          lastCloudDataSignature = newSig;
+
           db = parsed;
           db.settings.gasWebhookUrl = url;
           localStorage.setItem(CLOUD_URL_KEY, url);
-          if (!localStorage.getItem(ADMIN_RESET_CLOUD_FLAG)) {
-            applyDefaultAdminPassword();
-            localStorage.setItem(ADMIN_RESET_CLOUD_FLAG, '1');
-            saveDB(true);
-          } else {
-            saveDB(false);
+          saveDB(false);
+
+          if (dataChanged && !isAnyModalOpen()) {
+            if (currentUser) {
+              const refreshedUser = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
+              if (refreshedUser) {
+                currentUser = refreshedUser;
+                applyRolePermissions();
+              }
+              renderAll();
+            } else {
+              renderBranding();
+            }
           }
 
-          if (currentUser) {
-            const refreshedUser = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
-            if (refreshedUser) {
-              currentUser = refreshedUser;
-              applyRolePermissions();
-            }
-            renderAll();
-          } else {
-            renderBranding();
-          }
           const summary = `${db.members.length} member(s), ${db.transactions.length} transaction(s)`;
-          updateCloudSyncUI('synced', 'Cloud Synced');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Cloud Synced</span> — Loaded ${summary} from Google Drive.`;
+          const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          updateCloudSyncUI('synced', 'Live Sync On');
+          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Live Sync Active</span> — ${summary} synced at ${ts} (auto-refreshes every 15s).`;
           if (!silent) showToast(`Synced from Cloud (${summary})!`);
           return true;
         } else {
@@ -1416,7 +1512,18 @@
         if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Connection Failed</span> — Check that "Who has access" is set to <b>Anyone</b> in Apps Script.`;
         if (!silent) showToast('Could not reach Cloud Sync URL. Check internet or Apps Script deployment.', 'error');
         return false;
+      } finally {
+        isCloudBusy = false;
       }
+    }
+
+    function startLiveSyncLoop() {
+      if (liveSyncTimer) clearInterval(liveSyncTimer);
+      liveSyncTimer = setInterval(() => {
+        if (!document.hidden && getCloudUrl() && !isCloudBusy && !isAnyModalOpen()) {
+          pullFromCloud(true);
+        }
+      }, LIVE_SYNC_INTERVAL_MS);
     }
 
     async function pushToCloud(showSuccessToast = false) {
@@ -1427,6 +1534,7 @@
         return;
       }
 
+      isCloudBusy = true;
       updateCloudSyncUI('syncing', 'Saving...');
       try {
         const res = await fetch(url, {
@@ -1443,9 +1551,17 @@
         try { parsed = JSON.parse(text); } catch (e) {}
 
         if (parsed && parsed.status === 'saved') {
+          lastCloudDataSignature = JSON.stringify({
+            lu: db.lastUpdated || 0,
+            m: db.members.length,
+            t: db.transactions.length,
+            u: db.users.length,
+            mc: Object.keys(db.monthlyContributions || {}).length,
+            cn: db.settings.clubName
+          });
           const summary = `${db.members.length} member(s), ${db.transactions.length} transaction(s)`;
-          updateCloudSyncUI('synced', 'Cloud Synced');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Cloud Synced</span> — Saved ${summary} to Google Drive at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+          updateCloudSyncUI('synced', 'Live Sync On');
+          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Live Sync Active</span> — Saved ${summary} to Google Drive at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
           if (showSuccessToast) showToast(`Saved ${summary} to Google Drive Cloud!`);
         } else {
           updateCloudSyncUI('error', 'Redeploy Script');
@@ -1457,6 +1573,8 @@
         updateCloudSyncUI('error', 'Save Failed');
         if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Save Failed</span> — Verify your Apps Script is deployed as "Anyone" and try again.`;
         if (showSuccessToast) showToast('Failed to push data to cloud. Check Apps Script deployment.', 'error');
+      } finally {
+        isCloudBusy = false;
       }
     }
 
@@ -1744,9 +1862,14 @@ function doPost(e) {
     // =========================================================================
     // AUTHENTICATION & STRICT RBAC ENFORCEMENT
     // =========================================================================
-    document.getElementById('login-form').addEventListener('submit', (e) => {
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!db) loadDB();
+
+      // Ensure Incognito / fresh devices pull the latest Cloud database before verifying credentials
+      if (getCloudUrl() && !hasPulledFromCloud) {
+        await pullFromCloud(true);
+      }
 
       const u = document.getElementById('login-username').value.trim();
       const p = document.getElementById('login-password').value;
@@ -3291,6 +3414,17 @@ function doPost(e) {
       } else {
         updateCloudSyncUI('local', 'Local Only');
       }
+      startLiveSyncLoop();
+    });
+
+    // Instant live refresh whenever user returns to the browser tab or reconnects to internet
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && getCloudUrl() && !isAnyModalOpen()) {
+        pullFromCloud(true);
+      }
+    });
+    window.addEventListener('online', () => {
+      if (getCloudUrl()) pullFromCloud(true);
     });
   </script>
 </body>
