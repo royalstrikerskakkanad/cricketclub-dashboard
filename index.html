@@ -662,18 +662,22 @@
                     class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-gold-500"></textarea>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <button type="button" onclick="saveFirebaseConfig()" class="py-2.5 px-3 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>
-                    <span>Connect Firebase</span>
+                    <span>Connect</span>
                   </button>
                   <button type="button" onclick="pushToFirebase(true)" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
-                    <span>Push Data Now</span>
+                    <span>Push Now</span>
+                  </button>
+                  <button type="button" onclick="copyFirebaseDeviceLink()" class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>Device Link</span>
                   </button>
                   <button type="button" onclick="copyDefaultFirebaseConfigSnippet()" class="py-2.5 px-3 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="code-2" class="w-3.5 h-3.5 text-gold-400"></i>
-                    <span>Copy for GitHub</span>
+                    <span>GitHub Code</span>
                   </button>
                 </div>
 
@@ -1240,6 +1244,8 @@
     const CLOUD_URL_KEY = 'royal_strikers_cloud_url';
     const STORAGE_KEY = 'royal_strikers_portal_v3';
     const ADMIN_RESET_LOCAL_FLAG = 'royal_strikers_admin_reset_v1';
+    const SESSION_STORAGE_KEY = 'royal_strikers_active_session_v1';
+    const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes idle auto-logout
     const LIVE_SYNC_INTERVAL_MS = 15000;
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -1274,6 +1280,8 @@
     let isCloudBusy = false;
     let hasPulledFromCloud = false;
     let lastCloudDataSignature = '';
+    let idleCheckTimer = null;
+    let lastActivityWriteTs = 0;
 
     // Firebase Runtime State
     let fbApp = null;
@@ -1694,6 +1702,24 @@
       showToast('Copied! Replace DEFAULT_FIREBASE_CONFIG in GitHub index.html.');
     }
 
+    function copyFirebaseDeviceLink() {
+      const cfg = getFirebaseConfig() || parseFirebaseConfigInput(document.getElementById('set-firebase-config').value);
+      if (!cfg) {
+        showToast('Paste and connect your Firebase config first.', 'error');
+        return;
+      }
+      const baseUrl = window.location.origin + window.location.pathname;
+      const encoded = btoa(JSON.stringify(cfg));
+      const shareUrl = `${baseUrl}?fb=${encodeURIComponent(encoded)}`;
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Instant Multi-User Link copied! Open it on any phone/browser to connect & log in.');
+    }
+
     async function manualCloudRefresh() {
       if (isFirebaseActive) {
         await initFirebaseCloud(true);
@@ -1759,6 +1785,14 @@
     function loadDB() {
       try {
         const params = new URLSearchParams(window.location.search);
+        const fbParam = params.get('fb');
+        if (fbParam) {
+          const decodedCfg = JSON.parse(atob(fbParam.trim()));
+          if (decodedCfg && decodedCfg.apiKey && decodedCfg.projectId) {
+            localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(decodedCfg));
+          }
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
         const cloudParam = params.get('cloud');
         if (cloudParam && cloudParam.startsWith('https://script.google.com/')) {
           localStorage.setItem(CLOUD_URL_KEY, cloudParam.trim());
@@ -2219,34 +2253,81 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // AUTHENTICATION & STRICT RBAC ENFORCEMENT
+    // AUTHENTICATION, MULTI-USER SESSIONS & 10-MIN IDLE AUTO-LOGOUT
     // =========================================================================
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!db) loadDB();
+    function getSessionStore() {
+      // Use sessionStorage so even two tabs in the SAME browser can log in as different users simultaneously
+      try {
+        if (window.sessionStorage) return window.sessionStorage;
+      } catch (e) {}
+      return window.localStorage;
+    }
 
-      if (fbInitialSyncPromise) {
-        await fbInitialSyncPromise;
-      } else if (!isFirebaseActive && getCloudUrl() && !hasPulledFromCloud) {
-        await pullFromCloud(true);
+    function persistSession(userObj) {
+      if (!userObj) return;
+      try {
+        getSessionStore().setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          userId: userObj.id,
+          username: userObj.username,
+          lastActiveAt: Date.now()
+        }));
+        lastActivityWriteTs = Date.now();
+      } catch (e) {}
+    }
+
+    function clearPersistedSession() {
+      try {
+        getSessionStore().removeItem(SESSION_STORAGE_KEY);
+      } catch (e) {}
+      if (idleCheckTimer) {
+        clearInterval(idleCheckTimer);
+        idleCheckTimer = null;
       }
+    }
 
-      const u = document.getElementById('login-username').value.trim();
-      const p = document.getElementById('login-password').value;
+    function recordUserActivity() {
+      if (!currentUser) return;
+      const now = Date.now();
+      if (now - lastActivityWriteTs < 5000) return;
+      lastActivityWriteTs = now;
+      try {
+        const store = getSessionStore();
+        const raw = store.getItem(SESSION_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (now - (parsed.lastActiveAt || 0) >= IDLE_TIMEOUT_MS) {
+            logout(true);
+            return;
+          }
+          parsed.lastActiveAt = now;
+          store.setItem(SESSION_STORAGE_KEY, JSON.stringify(parsed));
+        }
+      } catch (e) {}
+    }
 
-      if (!Array.isArray(db.users) || !db.users.length) {
-        db.users = [{ id: 'u_admin', displayName: 'Club Admin', username: 'admin', password: 'admin123', role: 'admin' }];
-        saveDB(false);
-      }
+    function startIdleMonitor() {
+      if (idleCheckTimer) clearInterval(idleCheckTimer);
+      idleCheckTimer = setInterval(() => {
+        if (!currentUser) return;
+        try {
+          const raw = getSessionStore().getItem(SESSION_STORAGE_KEY);
+          if (!raw) {
+            logout(true);
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Date.now() - (parsed.lastActiveAt || 0) >= IDLE_TIMEOUT_MS) {
+            logout(true);
+          }
+        } catch (e) {}
+      }, 5000);
+    }
 
-      const found = db.users.find(x => (x.username || '').toLowerCase() === u.toLowerCase() && x.password === p);
+    function activateAuthenticatedSession(userObj, isRestored = false) {
+      currentUser = userObj;
+      persistSession(userObj);
+      startIdleMonitor();
 
-      if (!found) {
-        document.getElementById('login-error').classList.remove('hidden');
-        return;
-      }
-
-      currentUser = found;
       document.getElementById('login-error').classList.add('hidden');
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
@@ -2254,18 +2335,131 @@ function doPost(e) {
       applyRolePermissions();
       switchTab('dashboard');
       renderAll();
-      showToast(`Welcome, ${currentUser.displayName}!`);
-      if (!isFirebaseActive && getCloudUrl()) {
-        pullFromCloud(true);
+
+      if (!isRestored) {
+        showToast(`Welcome, ${currentUser.displayName}!`);
+      }
+    }
+
+    function tryRestoreSession() {
+      try {
+        const raw = getSessionStore().getItem(SESSION_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.lastActiveAt) {
+          clearPersistedSession();
+          return false;
+        }
+        if (Date.now() - parsed.lastActiveAt >= IDLE_TIMEOUT_MS) {
+          clearPersistedSession();
+          return false;
+        }
+        const matchedUser = (db.users || []).find(
+          x => x.id === parsed.userId || (x.username || '').toLowerCase() === (parsed.username || '').toLowerCase()
+        );
+        if (!matchedUser) {
+          clearPersistedSession();
+          return false;
+        }
+        activateAuthenticatedSession(matchedUser, true);
+        return true;
+      } catch (e) {
+        clearPersistedSession();
+        return false;
+      }
+    }
+
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'click'].forEach(evtName => {
+      window.addEventListener(evtName, recordUserActivity, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentUser) {
+        try {
+          const raw = getSessionStore().getItem(SESSION_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Date.now() - (parsed.lastActiveAt || 0) >= IDLE_TIMEOUT_MS) {
+              logout(true);
+              return;
+            }
+          }
+        } catch (e) {}
+        recordUserActivity();
       }
     });
 
-    function logout() {
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!db) loadDB();
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const errBox = document.getElementById('login-error');
+      const errSpan = errBox ? errBox.querySelector('span') : null;
+      const u = document.getElementById('login-username').value.trim();
+      const p = document.getElementById('login-password').value;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Signing In...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        if (fbInitialSyncPromise) {
+          await fbInitialSyncPromise;
+        } else if (getFirebaseConfig() && !isFirebaseActive) {
+          await initFirebaseCloud(false);
+        } else if (!isFirebaseActive && getCloudUrl() && !hasPulledFromCloud) {
+          await pullFromCloud(true);
+        }
+
+        if (!Array.isArray(db.users) || !db.users.length) {
+          db.users = [{ id: 'u_admin', displayName: 'Club Admin', username: 'admin', password: 'admin123', role: 'admin' }];
+          saveDB(false);
+        }
+
+        let found = db.users.find(x => (x.username || '').toLowerCase() === u.toLowerCase() && x.password === p);
+
+        if (!found && getFirebaseConfig()) {
+          await initFirebaseCloud(false);
+          found = db.users.find(x => (x.username || '').toLowerCase() === u.toLowerCase() && x.password === p);
+        }
+
+        if (!found) {
+          if (errSpan) {
+            errSpan.textContent = (!getFirebaseConfig() && !getCloudUrl() && u.toLowerCase() !== 'admin')
+              ? 'Firebase not connected on this device yet — update DEFAULT_FIREBASE_CONFIG in GitHub index.html or open the Device Link from Settings.'
+              : 'Invalid username or password. Please try again.';
+          }
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        errBox.classList.add('hidden');
+        activateAuthenticatedSession(found, false);
+        if (!isFirebaseActive && getCloudUrl()) {
+          pullFromCloud(true);
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Sign In</span>`;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    });
+
+    function logout(isIdleTimeout = false) {
       currentUser = null;
+      clearPersistedSession();
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('login-password').value = '';
-      showToast('Signed out successfully.', 'info');
+      showToast(
+        isIdleTimeout ? 'Session expired after 10 minutes of inactivity.' : 'Signed out successfully.',
+        'info'
+      );
     }
 
     function applyRolePermissions() {
@@ -3624,14 +3818,14 @@ function doPost(e) {
       if (window.lucide) lucide.createIcons();
     }
 
-    document.getElementById('user-form').addEventListener('submit', (e) => {
+    document.getElementById('user-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!isAdmin()) return;
       const id = document.getElementById('usr-id').value;
       const username = document.getElementById('usr-username').value.trim();
       const role = document.querySelector('input[name="usr-role"]:checked').value;
 
-      if (db.users.some(u => u.username === username && u.id !== id)) {
+      if (db.users.some(u => (u.username || '').toLowerCase() === username.toLowerCase() && u.id !== id)) {
         showToast('Username already exists. Choose another.', 'error');
         return;
       }
@@ -3656,14 +3850,23 @@ function doPost(e) {
       if (id) {
         const idx = db.users.findIndex(u => u.id === id);
         if (idx > -1) db.users[idx] = obj;
-        if (currentUser.id === id) { currentUser = obj; applyRolePermissions(); }
+        if (currentUser.id === id) { currentUser = obj; persistSession(obj); applyRolePermissions(); }
       } else {
         db.users.push(obj);
       }
-      saveDB();
+      saveDB(false);
       closeModal('modal-user');
       renderUsers();
-      showToast(id ? 'User updated!' : 'Login user created!');
+
+      if (isFirebaseActive) {
+        const synced = await pushToFirebase(false);
+        showToast(synced
+          ? (id ? 'User updated & synced live!' : 'User created & synced live!')
+          : 'User saved locally (check Firestore rules for cloud sync).', synced ? 'success' : 'error');
+      } else {
+        saveDB(true);
+        showToast(id ? 'User updated!' : 'Login user created!');
+      }
     });
 
     function deleteUser(id) {
@@ -3799,12 +4002,17 @@ function doPost(e) {
         renderBranding();
         if (window.lucide) lucide.createIcons();
 
+        tryRestoreSession();
+
         if (getFirebaseConfig()) {
           fbInitialSyncPromise = initFirebaseCloud(false).finally(() => {
             fbInitialSyncPromise = null;
+            if (!currentUser) tryRestoreSession();
           });
         } else if (getCloudUrl()) {
-          pullFromCloud(true);
+          pullFromCloud(true).then(() => {
+            if (!currentUser) tryRestoreSession();
+          });
         } else {
           updateCloudSyncUI('local', 'Local Only');
         }
