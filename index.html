@@ -1232,15 +1232,7 @@
     // 1. INSTANT LIVE SYNC (FIREBASE FIRESTORE):
     // Paste your Firebase config object below before uploading to GitHub so
     // every laptop, mobile phone & Incognito window syncs instantly (<1s):
-    const DEFAULT_FIREBASE_CONFIG = {
-  "apiKey": "AIzaSyCl0ogxwEeDYumLA9wxk7BK56GVkcR8ePk",
-  "authDomain": "rs-dashboard-7b458.firebaseapp.com",
-  "projectId": "rs-dashboard-7b458",
-  "storageBucket": "rs-dashboard-7b458.firebasestorage.app",
-  "messagingSenderId": "615687408479",
-  "appId": "1:615687408479:web:1e87da3c988d1b72d644ea",
-  "measurementId": "G-9T9EEHBGL9"
-};
+    const DEFAULT_FIREBASE_CONFIG = null;
 
     // 2. AUTOMATED GMAIL RECEIPTS (GOOGLE APPS SCRIPT WEB APP URL):
     const DEFAULT_CLOUD_URL = '';
@@ -1329,6 +1321,42 @@
         });
       }
       return true;
+    }
+
+    function syncMonthlyContributionsFromTransactions() {
+      if (!db || !Array.isArray(db.transactions)) return false;
+      if (!db.monthlyContributions) db.monthlyContributions = {};
+      let changed = false;
+
+      db.transactions.forEach(tx => {
+        if (tx.type === 'income' && tx.category === 'Monthly Contribution' && tx.memberId && tx.date) {
+          const parts = tx.date.split('-');
+          if (parts.length >= 2) {
+            const year = Number(parts[0]);
+            const month = Number(parts[1]) - 1;
+            if (!isNaN(year) && month >= 0 && month <= 11) {
+              const key = tx.mcKey || `${tx.memberId}_${year}_${month}`;
+              if (!db.monthlyContributions[key]) {
+                db.monthlyContributions[key] = {
+                  memberId: tx.memberId,
+                  year,
+                  month,
+                  amount: Number(tx.amount || 0),
+                  date: tx.date,
+                  paymentMode: tx.paymentMode || 'UPI',
+                  notes: tx.notes || `${MONTHS[month]} ${year} Monthly Contribution`,
+                  txId: tx.id,
+                  notified: false,
+                  notifiedAt: null
+                };
+                tx.mcKey = key;
+                changed = true;
+              }
+            }
+          }
+        }
+      });
+      return changed;
     }
 
     function isAnyModalOpen() {
@@ -1735,9 +1763,12 @@
             db.settings.gasWebhookUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
           }
           if (db.settings.gasWebhookUrl) localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
+          const repairedMc = syncMonthlyContributionsFromTransactions();
           if (!localStorage.getItem(ADMIN_RESET_LOCAL_FLAG)) {
             ensureDefaultAdminCredentials();
             localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
+            saveDB(false);
+          } else if (repairedMc) {
             saveDB(false);
           }
           return;
@@ -3297,6 +3328,39 @@ function doPost(e) {
         memberName: member ? member.name : '',
         notes: document.getElementById('tx-notes').value.trim()
       };
+
+      // Bidirectional sync with Monthly Contribution Sheet when category is "Monthly Contribution"
+      const existingTx = id ? db.transactions.find(t => t.id === id) : null;
+      if (existingTx && existingTx.mcKey && db.monthlyContributions[existingTx.mcKey]) {
+        delete db.monthlyContributions[existingTx.mcKey];
+      }
+
+      if (obj.type === 'income' && obj.category === 'Monthly Contribution' && obj.memberId && obj.date) {
+        const parts = obj.date.split('-');
+        if (parts.length >= 2) {
+          const mcYear = Number(parts[0]);
+          const mcMonth = Number(parts[1]) - 1;
+          if (!isNaN(mcYear) && mcMonth >= 0 && mcMonth <= 11) {
+            const mcKey = `${obj.memberId}_${mcYear}_${mcMonth}`;
+            const prevMc = db.monthlyContributions[mcKey];
+            obj.mcKey = mcKey;
+            db.monthlyContributions[mcKey] = {
+              memberId: obj.memberId,
+              year: mcYear,
+              month: mcMonth,
+              amount: obj.amount,
+              date: obj.date,
+              paymentMode: obj.paymentMode,
+              notes: obj.notes || `${MONTHS[mcMonth]} ${mcYear} Monthly Contribution`,
+              txId: obj.id,
+              notified: prevMc ? !!prevMc.notified : false,
+              notifiedAt: prevMc ? prevMc.notifiedAt : null
+            };
+          }
+        }
+      } else {
+        obj.mcKey = '';
+      }
 
       if (id) {
         const idx = db.transactions.findIndex(t => t.id === id);
