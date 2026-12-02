@@ -120,14 +120,6 @@
           <span>Sign In</span>
         </button>
       </form>
-
-      <!-- Reset Admin Credentials Option -->
-      <div class="mt-5 pt-4 border-t border-slate-800/80 text-center">
-        <button type="button" onclick="openAdminResetModal()"
-          class="text-xs font-medium text-slate-400 hover:text-gold-400 transition underline underline-offset-4">
-          Forgot Admin Credentials? Reset via Club Gmail
-        </button>
-      </div>
     </div>
   </div>
 
@@ -1143,66 +1135,6 @@
     </div>
   </div>
 
-  <!-- Modal: Admin Credential Reset (Authorized Club Gmail Only) -->
-  <div id="modal-admin-reset" class="hidden fixed inset-0 z-[55] bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="shield-alert" class="w-4 h-4 text-gold-400"></i>
-          <h3 class="font-bold text-sm">Reset Admin Credentials</h3>
-        </div>
-        <button type="button" onclick="closeModal('modal-admin-reset')" class="p-1.5 rounded-lg hover:bg-white/10">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- Step 1: Verify Authorized Club Gmail ID -->
-      <form id="admin-reset-email-form" class="p-5 space-y-4">
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-          For security, Admin password reset is <strong>only allowed using the authorized club Gmail ID</strong>. Your club members, monthly sheet, and transactions will not be deleted.
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Authorized Club Gmail ID</label>
-          <input type="email" id="reset-gmail-input" required autocomplete="email" placeholder="Enter your club Gmail address"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
-        </div>
-
-        <div id="reset-email-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
-
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeModal('modal-admin-reset')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
-          <button type="submit" id="reset-send-btn" class="px-5 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
-            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-            <span>Verify &amp; Send Reset Code</span>
-          </button>
-        </div>
-      </form>
-
-      <!-- Step 2: Enter 6-Digit OTP from Gmail -->
-      <form id="admin-reset-otp-form" class="hidden p-5 space-y-4">
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-          A 6-digit verification code has been sent to <strong id="reset-sent-email-label"></strong>. Enter it below to reset Admin login to default (<code>admin</code> / <code>admin123</code>).
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">6-Digit Verification Code (OTP)</label>
-          <input type="text" id="reset-otp-input" required maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center font-mono text-lg tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-gold-500" />
-        </div>
-
-        <div id="reset-otp-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
-
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="backToResetEmailStep()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Back</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold">
-            Verify &amp; Reset to Default
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Modal: Custom Confirmation -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-[55] bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 p-6 space-y-4">
@@ -1233,9 +1165,10 @@
     // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW BEFORE UPLOADING TO GITHUB
     // SO EVERY DEVICE (MOBILE & LAPTOP) SYNCS AUTOMATICALLY ON OPEN:
     const DEFAULT_CLOUD_URL = '';
-    const AUTHORIZED_RESET_EMAIL = 'royalstrikers.kakkanad@gmail.com';
     const CLOUD_URL_KEY = 'royal_strikers_cloud_url';
     const STORAGE_KEY = 'royal_strikers_portal_v3';
+    const ADMIN_RESET_LOCAL_FLAG = 'rs_admin_reset_v4';
+    const ADMIN_RESET_CLOUD_FLAG = 'rs_admin_cloud_reset_v4';
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     const INCOME_CATEGORIES = [
@@ -1265,8 +1198,6 @@
     let chartCategories = null;
     let chartMembers = null;
     let cloudPushTimer = null;
-    let pendingResetOtp = null;
-    let pendingResetExpiry = 0;
 
     function createBlankProductionData() {
       return {
@@ -1285,6 +1216,24 @@
         monthlyContributions: {},
         transactions: []
       };
+    }
+
+    function applyDefaultAdminPassword() {
+      if (!db) return;
+      if (!Array.isArray(db.users)) db.users = [];
+      const adminUser = db.users.find(u => u.role === 'admin');
+      if (adminUser) {
+        adminUser.username = 'admin';
+        adminUser.password = 'admin123';
+      } else {
+        db.users.unshift({
+          id: 'u_admin',
+          displayName: 'Club Admin',
+          username: 'admin',
+          password: 'admin123',
+          role: 'admin'
+        });
+      }
     }
 
     function getCloudUrl() {
@@ -1354,11 +1303,17 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           db = JSON.parse(raw);
+          if (!db.settings) db.settings = createBlankProductionData().settings;
           if (!db.settings.clubEmail) db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com';
           if (!db.settings.gasWebhookUrl) {
             db.settings.gasWebhookUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
           }
           if (db.settings.gasWebhookUrl) localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
+          if (!localStorage.getItem(ADMIN_RESET_LOCAL_FLAG)) {
+            applyDefaultAdminPassword();
+            localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
+            saveDB(false);
+          }
           return;
         }
       } catch (e) {
@@ -1367,6 +1322,7 @@
       db = createBlankProductionData();
       const savedCloud = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
       if (savedCloud) db.settings.gasWebhookUrl = savedCloud;
+      localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
       saveDB(false); // Never overwrite cloud with blank data on initial load
     }
 
@@ -1425,7 +1381,13 @@
           db = parsed;
           db.settings.gasWebhookUrl = url;
           localStorage.setItem(CLOUD_URL_KEY, url);
-          saveDB(false);
+          if (!localStorage.getItem(ADMIN_RESET_CLOUD_FLAG)) {
+            applyDefaultAdminPassword();
+            localStorage.setItem(ADMIN_RESET_CLOUD_FLAG, '1');
+            saveDB(true);
+          } else {
+            saveDB(false);
+          }
 
           if (currentUser) {
             const refreshedUser = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
@@ -1514,6 +1476,7 @@
       document.body.removeChild(ta);
       showToast('Mobile Sync Link copied! Open it on your phone to auto-sync.');
     }
+
     // Google Apps Script Setup Helpers (Combined: Google Drive Cloud Sync + Automated Gmail)
     function copyAppsScriptCode() {
       const code = `var DB_FILE_NAME = "royal_strikers_db.json";
@@ -1784,6 +1747,7 @@ function doPost(e) {
     document.getElementById('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!db) loadDB();
+
       const u = document.getElementById('login-username').value.trim();
       const p = document.getElementById('login-password').value;
 
@@ -1811,140 +1775,6 @@ function doPost(e) {
       if (getCloudUrl()) {
         pullFromCloud(true);
       }
-    });
-
-    function getAuthorizedResetEmail() {
-      return AUTHORIZED_RESET_EMAIL.toLowerCase();
-    }
-
-    function openAdminResetModal() {
-      pendingResetOtp = null;
-      pendingResetExpiry = 0;
-      document.getElementById('reset-gmail-input').value = '';
-      document.getElementById('reset-otp-input').value = '';
-      document.getElementById('reset-email-error').classList.add('hidden');
-      document.getElementById('reset-otp-error').classList.add('hidden');
-      document.getElementById('admin-reset-email-form').classList.remove('hidden');
-      document.getElementById('admin-reset-otp-form').classList.add('hidden');
-      document.getElementById('modal-admin-reset').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function backToResetEmailStep() {
-      document.getElementById('admin-reset-otp-form').classList.add('hidden');
-      document.getElementById('admin-reset-email-form').classList.remove('hidden');
-      document.getElementById('reset-otp-error').classList.add('hidden');
-    }
-
-    function executeAdminCredentialReset() {
-      let adminUser = db.users.find(u => u.role === 'admin');
-      if (adminUser) {
-        adminUser.username = 'admin';
-        adminUser.password = 'admin123';
-      } else {
-        db.users.unshift({
-          id: 'u_admin',
-          displayName: 'Club Admin',
-          username: 'admin',
-          password: 'admin123',
-          role: 'admin'
-        });
-      }
-      saveDB(true);
-      pendingResetOtp = null;
-      pendingResetExpiry = 0;
-      closeModal('modal-admin-reset');
-      document.getElementById('login-username').value = 'admin';
-      document.getElementById('login-password').value = 'admin123';
-      document.getElementById('login-error').classList.add('hidden');
-      showToast('Admin credentials reset to default (admin / admin123)!');
-    }
-
-    document.getElementById('admin-reset-email-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const entered = (document.getElementById('reset-gmail-input').value || '').trim().toLowerCase();
-      const errBox = document.getElementById('reset-email-error');
-      const authorized = getAuthorizedResetEmail();
-
-      if (entered !== authorized) {
-        errBox.textContent = 'Access denied. Only the authorized club Gmail ID is allowed to reset Admin credentials.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      errBox.classList.add('hidden');
-      const webhookUrl = getCloudUrl();
-
-      // If Apps Script Gmail webhook is connected, send a real 6-digit OTP to the club Gmail
-      if (webhookUrl) {
-        const sendBtn = document.getElementById('reset-send-btn');
-        sendBtn.disabled = true;
-        sendBtn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Sending Code...</span>`;
-        lucide.createIcons();
-
-        const otp = String(Math.floor(100000 + Math.random() * 900000));
-        pendingResetOtp = otp;
-        pendingResetExpiry = Date.now() + 10 * 60 * 1000; // Valid for 10 minutes
-
-        try {
-          await fetch(webhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              to: authorized,
-              subject: `${db.settings.clubName || 'Royal Strikers Cricket Club'} — Admin Reset Code (${otp})`,
-              clubName: db.settings.clubName || 'Royal Strikers Cricket Club',
-              sourceEmail: authorized,
-              type: 'income',
-              receiptId: `OTP-${otp}`,
-              category: 'Admin Password Reset OTP',
-              amount: otp,
-              date: todayISO(),
-              memberName: 'Club Admin',
-              paymentMode: 'Email Verification',
-              notes: `Your 6-digit verification code is ${otp}. It expires in 10 minutes. Enter this code in the portal to reset Admin credentials to default (admin / admin123).`
-            })
-          });
-
-          document.getElementById('reset-sent-email-label').textContent = authorized;
-          document.getElementById('admin-reset-email-form').classList.add('hidden');
-          document.getElementById('admin-reset-otp-form').classList.remove('hidden');
-          document.getElementById('reset-otp-input').focus();
-          showToast(`6-digit reset code sent to ${authorized}!`);
-        } catch (err) {
-          errBox.textContent = 'Could not send reset email. Please check your internet connection and try again.';
-          errBox.classList.remove('hidden');
-        } finally {
-          sendBtn.disabled = false;
-          sendBtn.innerHTML = `<i data-lucide="mail" class="w-3.5 h-3.5"></i><span>Verify &amp; Send Reset Code</span>`;
-          lucide.createIcons();
-        }
-      } else {
-        // Local-only mode (no Apps Script connected yet on this browser): authorized Gmail ID verified
-        executeAdminCredentialReset();
-      }
-    });
-
-    document.getElementById('admin-reset-otp-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const enteredOtp = (document.getElementById('reset-otp-input').value || '').trim();
-      const errBox = document.getElementById('reset-otp-error');
-
-      if (!pendingResetOtp || Date.now() > pendingResetExpiry) {
-        errBox.textContent = 'Verification code expired. Please go back and request a new code.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      if (enteredOtp !== pendingResetOtp) {
-        errBox.textContent = 'Incorrect 6-digit code. Please check your club Gmail inbox and try again.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      errBox.classList.add('hidden');
-      executeAdminCredentialReset();
     });
 
     function logout() {
