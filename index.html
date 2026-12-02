@@ -83,6 +83,10 @@
         </div>
         <h1 id="login-club-name" class="text-2xl font-extrabold text-white tracking-tight">Royal Strikers Cricket Club</h1>
         <p class="text-xs font-semibold uppercase tracking-widest text-gold-400 mt-1">Official Fund Management Portal</p>
+        <div id="login-sync-status" class="hidden mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-navy-800 text-slate-300 border border-slate-700">
+          <i data-lucide="cloud" class="w-3.5 h-3.5 text-gold-400"></i>
+          <span>Checking cloud data...</span>
+        </div>
       </div>
 
       <!-- Login Form -->
@@ -205,6 +209,12 @@
           </div>
 
           <div class="flex items-center gap-2">
+            <button type="button" id="header-sync-btn" onclick="pullFromCloud(false)" title="Sync latest data from Cloud"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+              <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="header-sync-label" class="hidden sm:inline">Local Only</span>
+              <i data-lucide="refresh-cw" id="header-sync-icon" class="w-3.5 h-3.5"></i>
+            </button>
             <span id="header-readonly-badge" class="hidden px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">
               View-Only Mode
             </span>
@@ -651,28 +661,28 @@
               </form>
             </div>
 
-            <!-- Automated Email Setup (Free Google Apps Script) -->
+            <!-- Automated Email & Multi-Device Cloud Sync Setup (Free Google Apps Script) -->
             <div id="auto-email-setup-card" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <h3 class="font-extrabold text-navy-950 text-base flex items-center gap-2">
-                    <i data-lucide="mail-check" class="w-4 h-4 text-pitch-600"></i>
-                    <span>Automated Gmail Setup (100% Free)</span>
+                    <i data-lucide="cloud" class="w-4 h-4 text-pitch-600"></i>
+                    <span>Free Cloud Sync &amp; Automated Gmail (Apps Script)</span>
                   </h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Send automatic HTML receipts from <span id="gas-source-email-label" class="font-semibold text-navy-950">royalstrikers.kakkanad@gmail.com</span>.</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Syncs Laptop &amp; Mobile via Google Drive + sends automatic receipts from <span id="gas-source-email-label" class="font-semibold text-navy-950">royalstrikers.kakkanad@gmail.com</span>.</p>
                 </div>
               </div>
 
               <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                <li>Sign in to <span class="font-semibold">script.google.com</span> with your club Gmail and create a <span class="font-semibold">New Project</span>.</li>
-                <li>Click <span class="font-semibold">Copy Apps Script Code</span> below, paste it into the editor, and click <span class="font-semibold">Save</span>.</li>
-                <li>Click <span class="font-semibold">Deploy → New deployment → Web app</span>. Set Execute as <span class="font-semibold">Me</span> and Who has access to <span class="font-semibold">Anyone</span>.</li>
-                <li>Paste the generated Web App URL below and click <span class="font-semibold">Save Webhook</span>.</li>
+                <li>Sign in to <span class="font-semibold">script.google.com</span> with your club Gmail and open/create your project.</li>
+                <li>Click <span class="font-semibold">Copy Combined Apps Script Code</span> below, replace all code in the editor, and click <span class="font-semibold">Save</span>.</li>
+                <li>Click <span class="font-semibold">Deploy → New deployment → Web app</span>. Set Execute as <span class="font-semibold">Me</span> and Who has access to <span class="font-semibold">Anyone</span>. Authorize Drive &amp; Mail access.</li>
+                <li>Paste the Web App URL below, click <span class="font-semibold">Save &amp; Sync</span>, then use <span class="font-semibold">Copy Mobile Sync Link</span> (or paste the URL into <code>DEFAULT_CLOUD_URL</code> in <code>index.html</code> on GitHub).</li>
               </ol>
 
               <button type="button" onclick="copyAppsScriptCode()" class="w-full py-2.5 px-4 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
                 <i data-lucide="copy" class="w-4 h-4"></i>
-                <span>Copy Google Apps Script Code</span>
+                <span>Copy Combined Apps Script Code (Cloud Sync + Auto Email)</span>
               </button>
 
               <div class="space-y-2.5 pt-1">
@@ -682,10 +692,27 @@
                     <input type="url" id="set-gas-url" placeholder="https://script.google.com/macros/s/.../exec"
                       class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
                     <button type="button" onclick="saveGasWebhook()" class="px-4 py-2 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shrink-0 transition">
-                      Save Webhook
+                      Save &amp; Sync
                     </button>
                   </div>
                 </div>
+
+                <!-- Multi-Device Sync Controls -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                  <button type="button" onclick="pushToCloud(true)" class="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                    <span>Push to Cloud</span>
+                  </button>
+                  <button type="button" onclick="pullFromCloud(false)" class="py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+                    <span>Pull from Cloud</span>
+                  </button>
+                  <button type="button" onclick="copyMobileSyncLink()" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-pitch-600 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>Copy Mobile Link</span>
+                  </button>
+                </div>
+
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Send Test Email To</label>
                   <div class="flex gap-2">
@@ -1135,6 +1162,10 @@
     // =========================================================================
     // CONSTANTS & CATEGORIES
     // =========================================================================
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW BEFORE UPLOADING TO GITHUB
+    // SO EVERY DEVICE (MOBILE & LAPTOP) SYNCS AUTOMATICALLY ON OPEN:
+    const DEFAULT_CLOUD_URL = '';
+    const CLOUD_URL_KEY = 'royal_strikers_cloud_url';
     const STORAGE_KEY = 'royal_strikers_portal_v3';
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -1164,6 +1195,7 @@
     let chartMonthly = null;
     let chartCategories = null;
     let chartMembers = null;
+    let cloudPushTimer = null;
 
     function createBlankProductionData() {
       return {
@@ -1171,7 +1203,7 @@
           clubName: 'Royal Strikers Cricket Club',
           defaultMonthlyFee: 500,
           clubEmail: 'royalstrikers.kakkanad@gmail.com',
-          gasWebhookUrl: '',
+          gasWebhookUrl: DEFAULT_CLOUD_URL || '',
           clubLogo: null,
           lastBackupDate: null
         },
@@ -1184,27 +1216,289 @@
       };
     }
 
+    function getCloudUrl() {
+      return (
+        (db && db.settings && db.settings.gasWebhookUrl) ||
+        localStorage.getItem(CLOUD_URL_KEY) ||
+        DEFAULT_CLOUD_URL ||
+        ''
+      ).trim();
+    }
+
+    function updateCloudSyncUI(status, labelText) {
+      const dot = document.getElementById('header-sync-dot');
+      const lbl = document.getElementById('header-sync-label');
+      const icon = document.getElementById('header-sync-icon');
+      const loginStatus = document.getElementById('login-sync-status');
+
+      if (dot && lbl) {
+        if (status === 'syncing') {
+          dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse';
+          lbl.textContent = labelText || 'Syncing...';
+          if (icon) icon.classList.add('animate-spin');
+        } else if (status === 'synced') {
+          dot.className = 'w-2 h-2 rounded-full bg-pitch-500';
+          lbl.textContent = labelText || 'Cloud Synced';
+          if (icon) icon.classList.remove('animate-spin');
+        } else if (status === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          lbl.textContent = labelText || 'Sync Error';
+          if (icon) icon.classList.remove('animate-spin');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          lbl.textContent = labelText || 'Local Only';
+          if (icon) icon.classList.remove('animate-spin');
+        }
+      }
+
+      if (loginStatus) {
+        if (!getCloudUrl()) {
+          loginStatus.classList.add('hidden');
+        } else {
+          loginStatus.classList.remove('hidden');
+          if (status === 'syncing') {
+            loginStatus.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-sky-400 animate-spin"></i><span>Syncing club data from cloud...</span>`;
+          } else if (status === 'synced') {
+            loginStatus.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5 text-pitch-500"></i><span>${labelText || 'Synced with Cloud'}</span>`;
+          } else if (status === 'error') {
+            loginStatus.innerHTML = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-400"></i><span>Offline — using local data</span>`;
+          }
+          lucide.createIcons();
+        }
+      }
+    }
+
     function loadDB() {
+      // Check if opened via a Shareable Mobile Sync Link (?cloud=...)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const cloudParam = params.get('cloud');
+        if (cloudParam && cloudParam.startsWith('https://script.google.com/')) {
+          localStorage.setItem(CLOUD_URL_KEY, cloudParam.trim());
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           db = JSON.parse(raw);
           if (!db.settings.clubEmail) db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com';
-          if (db.settings.gasWebhookUrl === undefined) db.settings.gasWebhookUrl = '';
+          if (!db.settings.gasWebhookUrl) {
+            db.settings.gasWebhookUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
+          }
+          if (db.settings.gasWebhookUrl) localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
           return;
         }
       } catch (e) {
         console.error('Failed to load localStorage:', e);
       }
       db = createBlankProductionData();
-      saveDB();
+      const savedCloud = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
+      if (savedCloud) db.settings.gasWebhookUrl = savedCloud;
+      saveDB(false); // Never overwrite cloud with blank data on initial load
     }
 
-    function saveDB() {
+    function saveDB(syncCloud = true) {
       try {
+        if (db && db.settings && db.settings.gasWebhookUrl) {
+          localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       } catch (e) {
         showToast('Storage quota warning: please download a JSON backup.', 'error');
+      }
+
+      if (syncCloud && getCloudUrl()) {
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => pushToCloud(false), 350);
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      const url = getCloudUrl();
+      if (!url) {
+        updateCloudSyncUI('local', 'Local Only');
+        if (!silent) showToast('Cloud Sync not connected yet. Add your Apps Script URL in Settings.', 'info');
+        return false;
+      }
+
+      updateCloudSyncUI('syncing', 'Syncing...');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=load_db&t=${Date.now()}`, { method: 'GET' });
+        const text = await res.text();
+        const parsed = JSON.parse(text);
+
+        if (parsed && parsed.empty) {
+          updateCloudSyncUI('synced', 'Cloud Connected');
+          if (!silent) showToast('Cloud connected (no data saved in Drive yet — click Push to Cloud).', 'info');
+          return true;
+        }
+
+        if (parsed && parsed.settings && Array.isArray(parsed.users) && Array.isArray(parsed.members)) {
+          db = parsed;
+          db.settings.gasWebhookUrl = url;
+          localStorage.setItem(CLOUD_URL_KEY, url);
+          saveDB(false);
+
+          if (currentUser) {
+            const refreshedUser = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
+            if (refreshedUser) {
+              currentUser = refreshedUser;
+              applyRolePermissions();
+            }
+            renderAll();
+          } else {
+            renderBranding();
+          }
+          updateCloudSyncUI('synced', 'Cloud Synced');
+          if (!silent) showToast('Latest club data loaded from Cloud!');
+          return true;
+        } else {
+          updateCloudSyncUI('error', 'Update Script');
+          if (!silent) showToast('Please update & redeploy your Apps Script with the latest Combined Code.', 'error');
+          return false;
+        }
+      } catch (err) {
+        console.error('Cloud pull error:', err);
+        updateCloudSyncUI('error', 'Sync Offline');
+        if (!silent) showToast('Could not reach Cloud Sync URL. Check internet or Apps Script deployment.', 'error');
+        return false;
+      }
+    }
+
+    async function pushToCloud(showSuccessToast = false) {
+      const url = getCloudUrl();
+      if (!url) {
+        if (showSuccessToast) showToast('Please paste and save your Google Apps Script URL first.', 'error');
+        return;
+      }
+
+      updateCloudSyncUI('syncing', 'Saving...');
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save_db',
+            db: db
+          })
+        });
+        updateCloudSyncUI('synced', 'Cloud Synced');
+        if (showSuccessToast) showToast('Club data pushed to Google Drive Cloud!');
+      } catch (err) {
+        console.error('Cloud push error:', err);
+        updateCloudSyncUI('error', 'Save Failed');
+        if (showSuccessToast) showToast('Failed to push data to cloud.', 'error');
+      }
+    }
+
+    function copyMobileSyncLink() {
+      const url = getCloudUrl();
+      if (!url) {
+        showToast('Save your Google Apps Script Web App URL first.', 'error');
+        return;
+      }
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?cloud=${encodeURIComponent(url)}`;
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Mobile Sync Link copied! Open it on your phone to auto-sync.');
+    }
+    // Google Apps Script Setup Helpers (Combined: Google Drive Cloud Sync + Automated Gmail)
+    function copyAppsScriptCode() {
+      const code = `var DB_FILE_NAME = "royal_strikers_db.json";
+
+function doGet(e) {
+  var files = DriveApp.getFilesByName(DB_FILE_NAME);
+  if (files.hasNext()) {
+    var content = files.next().getBlob().getDataAsString();
+    return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ empty: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+
+  // 1. Multi-Device Cloud Database Save (Google Drive)
+  if (data.action === "save_db" && data.db) {
+    var jsonStr = JSON.stringify(data.db);
+    var files = DriveApp.getFilesByName(DB_FILE_NAME);
+    if (files.hasNext()) {
+      files.next().setContent(jsonStr);
+    } else {
+      DriveApp.createFile(DB_FILE_NAME, jsonStr, MimeType.PLAIN_TEXT);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "saved" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  // 2. Automated HTML Receipt Email (Gmail)
+  var isExpense = data.type === "expense";
+  var badgeBg = isExpense ? "#ffe4e6" : "#d1fae5";
+  var badgeColor = isExpense ? "#e11d48" : "#059669";
+  var badgeText = isExpense ? "CLUB EXPENSE NOTICE" : "OFFICIAL PAYMENT RECEIPT";
+
+  var htmlBody =
+    '<div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#ffffff;">' +
+      '<div style="background:#0B1120;color:#ffffff;padding:22px 24px;">' +
+        '<h2 style="margin:0;color:#F59E0B;font-size:20px;">' + (data.clubName || "Royal Strikers Cricket Club") + '</h2>' +
+        '<p style="margin:6px 0 0;font-size:12px;color:#cbd5e1;">' + (data.sourceEmail || "royalstrikers.kakkanad@gmail.com") + '</p>' +
+      '</div>' +
+      '<div style="padding:24px;color:#0f172a;font-size:14px;">' +
+        '<span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:bold;background:' + badgeBg + ';color:' + badgeColor + ';margin-bottom:16px;">' + badgeText + '</span>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
+          '<tr><td style="padding:8px 0;color:#64748b;">Receipt ID</td><td style="padding:8px 0;font-weight:bold;text-align:right;">' + (data.receiptId || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Date</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.date || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Category</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.category || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Member</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.memberName || "Club General") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Payment Mode</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.paymentMode || "-") + '</td></tr>' +
+          '<tr><td style="padding:10px 0;color:#0f172a;font-weight:bold;border-top:2px solid #e2e8f0;">Amount</td><td style="padding:10px 0;font-weight:bold;font-size:16px;text-align:right;color:' + badgeColor + ';border-top:2px solid #e2e8f0;">' + (data.amount || "-") + '</td></tr>' +
+        '</table>' +
+        (data.notes ? '<p style="margin-top:14px;padding:10px;background:#f8fafc;border-radius:8px;font-size:12px;color:#475569;"><strong>Notes:</strong> ' + data.notes + '</p>' : '') +
+        '<p style="margin-top:20px;font-size:11px;color:#94a3b8;text-align:center;">Automated receipt sent by ' + (data.clubName || "Royal Strikers Cricket Club") + ' Fund Portal</p>' +
+      '</div>' +
+    '</div>';
+
+  MailApp.sendEmail({
+    to: data.to,
+    subject: data.subject,
+    htmlBody: htmlBody,
+    name: data.clubName || "Royal Strikers Cricket Club"
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Combined Google Apps Script code copied!');
+    }
+
+    async function saveGasWebhook() {
+      if (!isAdmin()) return;
+      const url = document.getElementById('set-gas-url').value.trim();
+      db.settings.gasWebhookUrl = url;
+      if (url) localStorage.setItem(CLOUD_URL_KEY, url);
+      else localStorage.removeItem(CLOUD_URL_KEY);
+      saveDB(false);
+      if (url) {
+        await pushToCloud(true);
+      } else {
+        updateCloudSyncUI('local', 'Local Only');
+        showToast('Cloud Sync URL cleared.', 'info');
       }
     }
 
@@ -2187,62 +2481,6 @@
       showToast('Receipt text copied to clipboard!');
     }
 
-    // Google Apps Script Setup Helpers
-    function copyAppsScriptCode() {
-      const code = `function doPost(e) {
-  var data = JSON.parse(e.postData.contents);
-  var isExpense = data.type === "expense";
-  var badgeBg = isExpense ? "#ffe4e6" : "#d1fae5";
-  var badgeColor = isExpense ? "#e11d48" : "#059669";
-  var badgeText = isExpense ? "CLUB EXPENSE NOTICE" : "OFFICIAL PAYMENT RECEIPT";
-
-  var htmlBody =
-    '<div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#ffffff;">' +
-      '<div style="background:#0B1120;color:#ffffff;padding:22px 24px;">' +
-        '<h2 style="margin:0;color:#F59E0B;font-size:20px;">' + (data.clubName || "Royal Strikers Cricket Club") + '</h2>' +
-        '<p style="margin:6px 0 0;font-size:12px;color:#cbd5e1;">' + (data.sourceEmail || "royalstrikers.kakkanad@gmail.com") + '</p>' +
-      '</div>' +
-      '<div style="padding:24px;color:#0f172a;font-size:14px;">' +
-        '<span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:bold;background:' + badgeBg + ';color:' + badgeColor + ';margin-bottom:16px;">' + badgeText + '</span>' +
-        '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
-          '<tr><td style="padding:8px 0;color:#64748b;">Receipt ID</td><td style="padding:8px 0;font-weight:bold;text-align:right;">' + (data.receiptId || "-") + '</td></tr>' +
-          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Date</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.date || "-") + '</td></tr>' +
-          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Category</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.category || "-") + '</td></tr>' +
-          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Member</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.memberName || "Club General") + '</td></tr>' +
-          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Payment Mode</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.paymentMode || "-") + '</td></tr>' +
-          '<tr><td style="padding:10px 0;color:#0f172a;font-weight:bold;border-top:2px solid #e2e8f0;">Amount</td><td style="padding:10px 0;font-weight:bold;font-size:16px;text-align:right;color:' + badgeColor + ';border-top:2px solid #e2e8f0;">' + (data.amount || "-") + '</td></tr>' +
-        '</table>' +
-        (data.notes ? '<p style="margin-top:14px;padding:10px;background:#f8fafc;border-radius:8px;font-size:12px;color:#475569;"><strong>Notes:</strong> ' + data.notes + '</p>' : '') +
-        '<p style="margin-top:20px;font-size:11px;color:#94a3b8;text-align:center;">Automated receipt sent by ' + (data.clubName || "Royal Strikers Cricket Club") + ' Fund Portal</p>' +
-      '</div>' +
-    '</div>';
-
-  MailApp.sendEmail({
-    to: data.to,
-    subject: data.subject,
-    htmlBody: htmlBody,
-    name: data.clubName || "Royal Strikers Cricket Club"
-  });
-
-  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-      const ta = document.createElement('textarea');
-      ta.value = code;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Google Apps Script code copied!');
-    }
-
-    function saveGasWebhook() {
-      if (!isAdmin()) return;
-      db.settings.gasWebhookUrl = document.getElementById('set-gas-url').value.trim();
-      saveDB();
-      showToast('Automated Email Webhook URL saved!');
-    }
-
     async function testGasWebhook() {
       if (!isAdmin()) return;
       const url = document.getElementById('set-gas-url').value.trim();
@@ -2985,6 +3223,11 @@
       loadDB();
       renderBranding();
       lucide.createIcons();
+      if (getCloudUrl()) {
+        pullFromCloud(true);
+      } else {
+        updateCloudSyncUI('local', 'Local Only');
+      }
     });
   </script>
 </body>
