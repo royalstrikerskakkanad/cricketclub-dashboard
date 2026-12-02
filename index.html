@@ -275,13 +275,13 @@
 
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
               <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Monthly Dues</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Squad Members</span>
                 <div class="w-9 h-9 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center">
-                  <i data-lucide="clock" class="w-4 h-4"></i>
+                  <i data-lucide="users" class="w-4 h-4"></i>
                 </div>
               </div>
-              <div id="kpi-pending" class="text-2xl sm:text-3xl font-extrabold text-gold-600">₹0</div>
-              <p id="kpi-pending-sub" class="text-xs text-slate-500 mt-1">For current year up to this month</p>
+              <div id="kpi-active-members" class="text-2xl sm:text-3xl font-extrabold text-navy-950">0</div>
+              <p id="kpi-active-members-sub" class="text-xs text-slate-500 mt-1">0 total registered members</p>
             </div>
           </div>
 
@@ -607,19 +607,19 @@
             </form>
           </div>
 
-          <!-- Free Automated Gmail Setup (Google Apps Script) -->
-          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <!-- Automated Email Setup (Free via Gmail) -->
+          <div id="auto-email-setup-card" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-base font-bold text-navy-950 flex items-center gap-2">
                   <i data-lucide="mail-check" class="w-5 h-5 text-pitch-600"></i>
-                  <span>Free Automated Gmail Setup (Google Apps Script)</span>
+                  <span>Automated Email Setup (Free via Gmail)</span>
                 </h3>
-                <p class="text-xs text-slate-500 mt-0.5">Send automated HTML email receipts directly from <strong id="gas-source-email-label" class="text-navy-950">royalstrikers.kakkanad@gmail.com</strong> while hosted on GitHub Pages — 100% free.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Automatically send HTML email receipts in the background from <strong id="gas-source-email-label" class="text-navy-950">royalstrikers.kakkanad@gmail.com</strong> while hosted on GitHub Pages — 100% free.</p>
               </div>
               <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">
                 <i data-lucide="copy" class="w-3.5 h-3.5 text-gold-400"></i>
-                <span>Copy Script Code</span>
+                <span>Copy Google Apps Script Code</span>
               </button>
             </div>
 
@@ -627,20 +627,26 @@
               <div class="font-bold text-navy-950">2-Minute Setup Steps:</div>
               <ol class="list-decimal list-inside space-y-1">
                 <li>Sign in to <strong>script.google.com</strong> using <strong>royalstrikers.kakkanad@gmail.com</strong> and click <strong>New Project</strong>.</li>
-                <li>Click <strong>Copy Script Code</strong> above, paste it into the editor, and click <strong>Deploy → New deployment → Web app</strong>.</li>
-                <li>Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, then authorize and copy the Web App URL.</li>
-                <li>Paste the URL below and click <strong>Save Webhook</strong>.</li>
+                <li>Click <strong>Copy Google Apps Script Code</strong> above, paste it into the editor, and click <strong>Deploy → New deployment → Web app</strong>.</li>
+                <li>Set <em>Execute as: Me</em> and <em>Who has access: Anyone</em>, authorize Gmail permissions, and copy the Web App URL.</li>
+                <li>Paste the Web App URL below, click <strong>Save Webhook</strong>, and run <strong>Send Test Email</strong>.</li>
               </ol>
             </div>
 
-            <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <input type="url" id="set-gas-url" placeholder="https://script.google.com/macros/s/.../exec"
-                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
-              <button type="button" onclick="saveGasWebhook()" class="px-4 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shrink-0 transition">
+                class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+              <button type="button" onclick="saveGasWebhook()" class="px-4 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold transition">
                 Save Webhook
               </button>
-              <button type="button" onclick="testGasWebhook()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 text-xs font-bold shrink-0 transition">
-                Send Test Email
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-100">
+              <input type="email" id="set-gas-test-email" placeholder="Test recipient email (e.g. player@email.com)"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+              <button type="button" onclick="testGasWebhook()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold shrink-0 transition">
+                <i data-lucide="send" class="w-3.5 h-3.5 text-gold-400"></i>
+                <span>Send Test Email</span>
               </button>
             </div>
           </div>
@@ -784,7 +790,7 @@
 
         <label class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
           <input type="checkbox" id="mc-notify-toggle" checked class="rounded text-pitch-600 focus:ring-pitch-500 w-4 h-4" />
-          <span class="text-xs font-semibold text-emerald-900">Send Email Receipt / Notification after saving</span>
+          <span class="text-xs font-semibold text-emerald-900">Send Automated Email Receipt after saving</span>
         </label>
 
         <div class="flex items-center justify-between pt-2">
@@ -828,40 +834,29 @@
           <div id="receipt-details-grid" class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs"></div>
         </div>
 
-        <!-- Recipient Selector -->
-        <div class="flex items-center justify-between gap-2 text-xs bg-amber-50/70 border border-amber-200 rounded-xl px-3.5 py-2.5">
-          <span class="font-semibold text-amber-900">Recipients:</span>
-          <span id="notify-recipients-summary" class="font-mono text-[11px] text-amber-800 truncate"></span>
+        <!-- Automated Email Status Banner (Live Sending / Sent / Setup Warning) -->
+        <div id="auto-email-status-banner" class="rounded-xl p-3.5 text-xs"></div>
+
+        <!-- Recipient Summary -->
+        <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+          <span class="font-semibold text-slate-600">Recipients:</span>
+          <span id="notify-recipients-summary" class="font-mono text-[11px] text-navy-950 truncate"></span>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="space-y-2.5">
-          <button id="btn-send-auto-gmail" onclick="sendAutomatedGmail()" class="hidden w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span>Send via Automated Gmail</span>
+        <!-- Optional Secondary Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button onclick="sendWhatsAppReceipt()" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>WhatsApp</span>
           </button>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="openInGmail()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">
-              <i data-lucide="mail" class="w-4 h-4 text-gold-400"></i>
-              <span>Open in Gmail</span>
-            </button>
-            <button onclick="sendWhatsAppReceipt()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-bold transition">
-              <i data-lucide="message-circle" class="w-4 h-4"></i>
-              <span>Send via WhatsApp</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="copyReceiptText()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
-              <i data-lucide="copy" class="w-4 h-4"></i>
-              <span>Copy Receipt Text</span>
-            </button>
-            <button onclick="window.print()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>Print / Save PDF</span>
-            </button>
-          </div>
+          <button onclick="copyReceiptText()" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Text</span>
+          </button>
+          <button onclick="window.print()" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print / PDF</span>
+          </button>
         </div>
       </div>
     </div>
@@ -927,11 +922,11 @@
           <input type="text" id="tx-notes" placeholder="e.g. Sunday Turf Booking" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
         </div>
 
-        <!-- Send Email Receipt / Notification Option -->
+        <!-- Send Automated Email Option -->
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <label class="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" id="tx-notify-check" onchange="toggleTxNotifyTarget()" class="rounded text-pitch-600 focus:ring-pitch-500 w-4 h-4" />
-            <span class="text-xs font-semibold text-navy-950">Send Email Receipt / Notification after saving</span>
+            <span class="text-xs font-semibold text-navy-950">Send Automated Email after saving</span>
           </label>
           <div id="tx-notify-target-wrap" class="hidden pl-6">
             <select id="tx-notify-target" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500">
@@ -1144,7 +1139,6 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           db = JSON.parse(raw);
-          // Ensure new fields exist if restored from older backup
           if (!db.settings.clubEmail) db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com';
           if (db.settings.gasWebhookUrl === undefined) db.settings.gasWebhookUrl = '';
           return;
@@ -1243,6 +1237,8 @@
       document.getElementById('set-monthly-fee').value = db.settings.defaultMonthlyFee || 500;
       document.getElementById('set-club-email').value = email;
       document.getElementById('set-gas-url').value = db.settings.gasWebhookUrl || '';
+      const testEmailEl = document.getElementById('set-gas-test-email');
+      if (testEmailEl && !testEmailEl.value) testEmailEl.value = email;
       document.getElementById('gas-source-email-label').textContent = email;
       document.getElementById('sheet-default-fee-display').textContent = `${formatINR(db.settings.defaultMonthlyFee || 500)}/mo`;
 
@@ -1455,19 +1451,14 @@
       const totalExpense = db.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
       const balance = totalIncome - totalExpense;
 
-      const now = new Date();
-      const curYear = now.getFullYear();
-      const curMonth = now.getMonth();
-      let totalPending = 0;
-      db.members.filter(m => m.status === 'Active').forEach(m => {
-        totalPending += getMemberYearStats(m, curYear, curMonth).yearPending;
-      });
+      const activeMembersCount = db.members.filter(m => m.status === 'Active').length;
+      const totalMembersCount = db.members.length;
 
       document.getElementById('kpi-balance').textContent = formatINR(balance);
       document.getElementById('kpi-income').textContent = formatINR(totalIncome);
       document.getElementById('kpi-expense').textContent = formatINR(totalExpense);
-      document.getElementById('kpi-pending').textContent = formatINR(totalPending);
-      document.getElementById('kpi-pending-sub').textContent = `Jan–${MONTHS[curMonth]} ${curYear} pending dues`;
+      document.getElementById('kpi-active-members').textContent = activeMembersCount;
+      document.getElementById('kpi-active-members-sub').textContent = `${totalMembersCount} total registered member${totalMembersCount === 1 ? '' : 's'}`;
 
       const recentBox = document.getElementById('recent-tx-list');
       const recent = db.transactions.slice(0, 6);
@@ -1785,7 +1776,7 @@
       showToast(`Saved ${MONTHS[month]} ${year} contribution for ${member.name}!`);
 
       if (shouldNotify) {
-        openNotifyForMonthly(key);
+        openNotifyForMonthly(key, true);
       }
     });
 
@@ -1810,9 +1801,89 @@
     }
 
     // =========================================================================
-    // EMAIL & RECEIPT NOTIFICATIONS (MONTHLY + TRANSACTIONS + APPS SCRIPT)
+    // FULLY AUTOMATED EMAIL & RECEIPT NOTIFICATIONS (GOOGLE APPS SCRIPT)
     // =========================================================================
-    function openReceiptModal({ title, type, receiptId, memberName, category, amount, date, paymentMode, notes, emails, phone, mcKey }) {
+    function goToAutoEmailSetup() {
+      closeModal('modal-notify');
+      if (isAdmin()) {
+        switchTab('settings');
+        setTimeout(() => {
+          const el = document.getElementById('auto-email-setup-card');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      } else {
+        showToast('Please ask your Club Admin to configure the Automated Email Webhook in Settings.', 'info');
+      }
+    }
+
+    function setAutoEmailBanner(status, detailText = '') {
+      const banner = document.getElementById('auto-email-status-banner');
+      if (status === 'sending') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-sky-50 border border-sky-200 text-sky-900 flex items-center gap-2.5';
+        banner.innerHTML = `
+          <i data-lucide="loader-2" class="w-4 h-4 text-sky-600 animate-spin shrink-0"></i>
+          <div>
+            <div class="font-bold">Sending Automated Email...</div>
+            <div class="text-[11px] text-sky-700">${detailText}</div>
+          </div>
+        `;
+      } else if (status === 'sent') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between gap-2';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-pitch-600 shrink-0"></i>
+            <div>
+              <div class="font-bold text-pitch-600">Automated Email Sent</div>
+              <div class="text-[11px] text-emerald-800">${detailText}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pitch-600 text-white shrink-0">Sent</span>
+        `;
+      } else if (status === 'not_configured') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-amber-50 border border-amber-300 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-gold-600 shrink-0"></i>
+            <div>
+              <div class="font-bold">Automated Email not connected yet</div>
+              <div class="text-[11px] text-amber-800">Connect your free Gmail Apps Script webhook to send emails automatically.</div>
+            </div>
+          </div>
+          <button type="button" onclick="goToAutoEmailSetup()" class="px-3 py-1.5 rounded-lg bg-navy-950 hover:bg-navy-800 text-white text-[11px] font-bold shrink-0 transition">
+            Setup Auto-Email Now
+          </button>
+        `;
+      } else if (status === 'no_email') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-slate-100 border border-slate-200 text-slate-700 flex items-center gap-2';
+        banner.innerHTML = `
+          <i data-lucide="info" class="w-4 h-4 text-slate-500 shrink-0"></i>
+          <span>No email address on file for this recipient. You can still share via WhatsApp or Print/PDF.</span>
+        `;
+      } else if (status === 'ready') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-emerald-50/70 border border-emerald-200 text-emerald-950 flex items-center justify-between gap-2';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i data-lucide="mail-check" class="w-4 h-4 text-pitch-600 shrink-0"></i>
+            <span>Automated Gmail is ready to send this receipt.</span>
+          </div>
+          <button type="button" onclick="sendAutomatedGmail()" class="px-3 py-1.5 rounded-lg bg-pitch-600 hover:bg-pitch-500 text-white text-[11px] font-bold shrink-0 transition">
+            Send Automated Email
+          </button>
+        `;
+      } else if (status === 'error') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-rose-50 border border-rose-200 text-rose-900 flex items-center justify-between gap-2';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+            <span>${detailText || 'Failed to reach Apps Script webhook.'}</span>
+          </div>
+          <button type="button" onclick="sendAutomatedGmail()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold shrink-0">Retry</button>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function openReceiptModal({ title, type, receiptId, memberName, category, amount, date, paymentMode, notes, emails, phone, mcKey, autoSend = false }) {
       const clubName = db.settings.clubName || 'Royal Strikers Cricket Club';
       const sourceEmail = db.settings.clubEmail || 'royalstrikers.kakkanad@gmail.com';
       const isExpense = type === 'expense';
@@ -1852,43 +1923,39 @@
       ].filter(Boolean).join('\n');
 
       const recipientList = emails.filter(Boolean);
-      document.getElementById('notify-recipients-summary').textContent = recipientList.length ? recipientList.join(', ') : 'No email address on file (you can still copy/WhatsApp)';
-
-      // Show Automated Gmail button if Apps Script webhook URL is configured
-      document.getElementById('btn-send-auto-gmail').classList.toggle('hidden', !db.settings.gasWebhookUrl);
+      document.getElementById('notify-recipients-summary').textContent = recipientList.length ? recipientList.join(', ') : 'No email address on file';
 
       activeNotifyContext = {
         mcKey,
+        receiptId,
+        type,
+        category,
+        amount: formatINR(amount),
+        date,
+        memberName: memberName || 'Club General',
+        paymentMode,
+        notes: notes || '',
         emails: recipientList,
         phone: phone || '',
         subject: `${clubName} — ${title} (${formatINR(amount)})`,
-        message: plainText,
-        htmlBody: `
-          <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
-            <div style="background:#0B1120;color:#ffffff;padding:20px;">
-              <h2 style="margin:0;color:#F59E0B;">${clubName}</h2>
-              <p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">${isExpense ? 'Club Expense Notification' : 'Official Payment Receipt'}</p>
-            </div>
-            <div style="padding:20px;font-size:14px;color:#0f172a;">
-              <p><strong>Receipt ID:</strong> ${receiptId}</p>
-              <p><strong>Category:</strong> ${category}</p>
-              <p><strong>Amount:</strong> ${formatINR(amount)}</p>
-              <p><strong>Date:</strong> ${date}</p>
-              <p><strong>Member:</strong> ${memberName || 'Club General'}</p>
-              <p><strong>Payment Mode:</strong> ${paymentMode}</p>
-              ${notes ? `<p><strong>Notes:</strong> ${notes}</p>` : ''}
-              <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;" />
-              <p style="font-size:12px;color:#64748b;">Sent from ${sourceEmail}</p>
-            </div>
-          </div>
-        `
+        message: plainText
       };
 
       document.getElementById('modal-notify').classList.remove('hidden');
+
+      if (!db.settings.gasWebhookUrl) {
+        setAutoEmailBanner('not_configured');
+      } else if (!recipientList.length) {
+        setAutoEmailBanner('no_email');
+      } else if (autoSend) {
+        sendAutomatedGmail();
+      } else {
+        setAutoEmailBanner('ready');
+      }
       lucide.createIcons();
     }
 
-    function openNotifyForMonthly(mcKey) {
+    function openNotifyForMonthly(mcKey, autoSend = false) {
       if (!canEdit()) return;
       const entry = db.monthlyContributions[mcKey];
       if (!entry) return;
@@ -1907,11 +1974,12 @@
         notes: entry.notes,
         emails: member.email ? [member.email] : [],
         phone: member.phone,
-        mcKey
+        mcKey,
+        autoSend
       });
     }
 
-    function openNotifyForTransaction(tx, target = 'member') {
+    function openNotifyForTransaction(tx, target = 'member', autoSend = false) {
       if (!canEdit()) return;
       let emails = [];
       let phone = '';
@@ -1937,7 +2005,8 @@
         notes: tx.notes,
         emails,
         phone,
-        mcKey: tx.mcKey || null
+        mcKey: tx.mcKey || null,
+        autoSend
       });
     }
 
@@ -1951,36 +2020,49 @@
     }
 
     async function sendAutomatedGmail() {
-      if (!activeNotifyContext || !db.settings.gasWebhookUrl) return;
-      if (!activeNotifyContext.emails.length) {
-        showToast('No recipient email address found.', 'error');
+      if (!activeNotifyContext) return;
+      if (!db.settings.gasWebhookUrl) {
+        setAutoEmailBanner('not_configured');
         return;
       }
+      if (!activeNotifyContext.emails.length) {
+        setAutoEmailBanner('no_email');
+        return;
+      }
+
+      const recipientStr = activeNotifyContext.emails.join(', ');
+      setAutoEmailBanner('sending', `Sending to ${recipientStr}...`);
+
+      const payload = {
+        to: activeNotifyContext.emails.join(','),
+        subject: activeNotifyContext.subject,
+        clubName: db.settings.clubName || 'Royal Strikers Cricket Club',
+        sourceEmail: db.settings.clubEmail || 'royalstrikers.kakkanad@gmail.com',
+        type: activeNotifyContext.type,
+        receiptId: activeNotifyContext.receiptId,
+        category: activeNotifyContext.category,
+        amount: activeNotifyContext.amount,
+        date: activeNotifyContext.date,
+        memberName: activeNotifyContext.memberName,
+        paymentMode: activeNotifyContext.paymentMode,
+        notes: activeNotifyContext.notes
+      };
+
       try {
         await fetch(db.settings.gasWebhookUrl, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            to: activeNotifyContext.emails.join(','),
-            subject: activeNotifyContext.subject,
-            htmlBody: activeNotifyContext.htmlBody
-          })
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
         });
+        const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         markMonthlyNotified();
-        showToast(`Automated Gmail sent via ${db.settings.clubEmail}!`);
+        setAutoEmailBanner('sent', `Delivered to ${recipientStr} at ${ts}`);
+        showToast(`Automated email sent to ${recipientStr} (${ts})!`);
       } catch (err) {
-        showToast('Failed to reach Apps Script webhook. Check URL.', 'error');
+        setAutoEmailBanner('error', 'Network error while reaching Apps Script webhook.');
+        showToast('Failed to send automated email. Check Webhook URL.', 'error');
       }
-    }
-
-    function openInGmail() {
-      if (!activeNotifyContext) return;
-      const to = activeNotifyContext.emails.join(',');
-      const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(activeNotifyContext.subject)}&body=${encodeURIComponent(activeNotifyContext.message)}`;
-      window.open(url, '_blank');
-      markMonthlyNotified();
-      showToast('Opened Gmail compose window!');
     }
 
     function sendWhatsAppReceipt() {
@@ -2008,12 +2090,39 @@
     function copyAppsScriptCode() {
       const code = `function doPost(e) {
   var data = JSON.parse(e.postData.contents);
+  var isExpense = data.type === "expense";
+  var badgeBg = isExpense ? "#ffe4e6" : "#d1fae5";
+  var badgeColor = isExpense ? "#e11d48" : "#059669";
+  var badgeText = isExpense ? "CLUB EXPENSE NOTICE" : "OFFICIAL PAYMENT RECEIPT";
+
+  var htmlBody =
+    '<div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#ffffff;">' +
+      '<div style="background:#0B1120;color:#ffffff;padding:22px 24px;">' +
+        '<h2 style="margin:0;color:#F59E0B;font-size:20px;">' + (data.clubName || "Royal Strikers Cricket Club") + '</h2>' +
+        '<p style="margin:6px 0 0;font-size:12px;color:#cbd5e1;">' + (data.sourceEmail || "royalstrikers.kakkanad@gmail.com") + '</p>' +
+      '</div>' +
+      '<div style="padding:24px;color:#0f172a;font-size:14px;">' +
+        '<span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:bold;background:' + badgeBg + ';color:' + badgeColor + ';margin-bottom:16px;">' + badgeText + '</span>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
+          '<tr><td style="padding:8px 0;color:#64748b;">Receipt ID</td><td style="padding:8px 0;font-weight:bold;text-align:right;">' + (data.receiptId || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Date</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.date || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Category</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.category || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Member</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.memberName || "Club General") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Payment Mode</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.paymentMode || "-") + '</td></tr>' +
+          '<tr><td style="padding:10px 0;color:#0f172a;font-weight:bold;border-top:2px solid #e2e8f0;">Amount</td><td style="padding:10px 0;font-weight:bold;font-size:16px;text-align:right;color:' + badgeColor + ';border-top:2px solid #e2e8f0;">' + (data.amount || "-") + '</td></tr>' +
+        '</table>' +
+        (data.notes ? '<p style="margin-top:14px;padding:10px;background:#f8fafc;border-radius:8px;font-size:12px;color:#475569;"><strong>Notes:</strong> ' + data.notes + '</p>' : '') +
+        '<p style="margin-top:20px;font-size:11px;color:#94a3b8;text-align:center;">Automated receipt sent by ' + (data.clubName || "Royal Strikers Cricket Club") + ' Fund Portal</p>' +
+      '</div>' +
+    '</div>';
+
   MailApp.sendEmail({
     to: data.to,
     subject: data.subject,
-    htmlBody: data.htmlBody,
-    name: "Royal Strikers Cricket Club"
+    htmlBody: htmlBody,
+    name: data.clubName || "Royal Strikers Cricket Club"
   });
+
   return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
     .setMimeType(ContentService.MimeType.JSON);
 }`;
@@ -2030,12 +2139,13 @@
       if (!isAdmin()) return;
       db.settings.gasWebhookUrl = document.getElementById('set-gas-url').value.trim();
       saveDB();
-      showToast('Apps Script Webhook URL saved!');
+      showToast('Automated Email Webhook URL saved!');
     }
 
     async function testGasWebhook() {
       if (!isAdmin()) return;
       const url = document.getElementById('set-gas-url').value.trim();
+      const testTo = (document.getElementById('set-gas-test-email').value || '').trim() || db.settings.clubEmail;
       if (!url) {
         showToast('Please paste your Google Apps Script Web App URL first.', 'error');
         return;
@@ -2046,14 +2156,23 @@
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            to: db.settings.clubEmail,
-            subject: `${db.settings.clubName} — Automated Gmail Test`,
-            htmlBody: `<p>Your automated Gmail integration for <strong>${db.settings.clubName}</strong> is working!</p>`
+            to: testTo,
+            subject: `${db.settings.clubName} — Automated Email Test`,
+            clubName: db.settings.clubName,
+            sourceEmail: db.settings.clubEmail,
+            type: 'income',
+            receiptId: 'RS-TEST-001',
+            category: 'System Verification',
+            amount: '₹0',
+            date: todayISO(),
+            memberName: 'Club Admin',
+            paymentMode: 'Automated Test',
+            notes: 'Your automated Gmail receipt system is connected and working!'
           })
         });
-        showToast(`Test email triggered to ${db.settings.clubEmail}!`);
+        showToast(`Test email sent to ${testTo}!`);
       } catch (e) {
         showToast('Failed to send test request. Verify webhook URL.', 'error');
       }
@@ -2246,7 +2365,7 @@
       showToast(id ? 'Transaction updated!' : 'Transaction added!');
 
       if (shouldNotify) {
-        openNotifyForTransaction(obj, notifyTarget);
+        openNotifyForTransaction(obj, notifyTarget, true);
       }
     });
 
@@ -2289,7 +2408,6 @@
 
       grid.innerHTML = db.members.map(m => {
         const totalContributed = db.transactions.filter(t => t.type === 'income' && t.memberId === m.id).reduce((s, t) => s + Number(t.amount || 0), 0);
-        const pendingDues = m.status === 'Active' ? getMemberYearStats(m, curYear, curMonth).yearPending : 0;
 
         return `
           <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4">
@@ -2309,15 +2427,9 @@
               </span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
-              <div>
-                <div class="text-[10px] font-semibold uppercase text-slate-400">Total Paid</div>
-                <div class="text-sm font-extrabold text-pitch-600">${formatINR(totalContributed)}</div>
-              </div>
-              <div>
-                <div class="text-[10px] font-semibold uppercase text-slate-400">Monthly Pending</div>
-                <div class="text-sm font-extrabold ${pendingDues > 0 ? 'text-gold-600' : 'text-slate-500'}">${formatINR(pendingDues)}</div>
-              </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Paid</div>
+              <div class="text-base font-extrabold text-pitch-600">${formatINR(totalContributed)}</div>
             </div>
 
             <div class="flex items-center gap-2">
