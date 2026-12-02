@@ -1329,16 +1329,27 @@
       let changed = false;
 
       db.transactions.forEach(tx => {
-        if (tx.type === 'income' && tx.category === 'Monthly Contribution' && tx.memberId && tx.date) {
+        if (tx.type === 'income' && tx.category === 'Monthly Contribution' && tx.date) {
+          let resolvedMemberId = tx.memberId || '';
+          if (!resolvedMemberId && tx.memberName && Array.isArray(db.members)) {
+            const matchedMember = db.members.find(m => (m.name || '').trim().toLowerCase() === tx.memberName.trim().toLowerCase());
+            if (matchedMember) {
+              resolvedMemberId = matchedMember.id;
+              tx.memberId = resolvedMemberId;
+              changed = true;
+            }
+          }
+          if (!resolvedMemberId) return;
+
           const parts = tx.date.split('-');
           if (parts.length >= 2) {
             const year = Number(parts[0]);
             const month = Number(parts[1]) - 1;
             if (!isNaN(year) && month >= 0 && month <= 11) {
-              const key = tx.mcKey || `${tx.memberId}_${year}_${month}`;
+              const key = tx.mcKey || `${resolvedMemberId}_${year}_${month}`;
               if (!db.monthlyContributions[key]) {
                 db.monthlyContributions[key] = {
-                  memberId: tx.memberId,
+                  memberId: resolvedMemberId,
                   year,
                   month,
                   amount: Number(tx.amount || 0),
@@ -1512,7 +1523,8 @@
               const localGasUrl = getCloudUrl();
               db = parsed;
               if (!db.settings.gasWebhookUrl && localGasUrl) db.settings.gasWebhookUrl = localGasUrl;
-              saveDB(false);
+              const repaired = syncMonthlyContributionsFromTransactions();
+              saveDB(repaired);
               if (currentUser) {
                 const refreshed = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
                 if (refreshed) { currentUser = refreshed; applyRolePermissions(); }
@@ -1553,6 +1565,7 @@
               const localGasUrl = getCloudUrl();
               db = parsed;
               if (!db.settings.gasWebhookUrl && localGasUrl) db.settings.gasWebhookUrl = localGasUrl;
+              syncMonthlyContributionsFromTransactions();
               saveDB(false);
 
               if (!isAnyModalOpen()) {
@@ -1846,7 +1859,8 @@
           db = parsed;
           db.settings.gasWebhookUrl = url;
           localStorage.setItem(CLOUD_URL_KEY, url);
-          saveDB(false);
+          const repaired = syncMonthlyContributionsFromTransactions();
+          saveDB(repaired);
 
           if (!isAnyModalOpen()) {
             if (currentUser) {
