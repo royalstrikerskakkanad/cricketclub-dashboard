@@ -1234,17 +1234,16 @@
     // CONSTANTS & CATEGORIES
     // =========================================================================
     // 1. INSTANT LIVE SYNC (FIREBASE FIRESTORE):
-    // Paste your Firebase config inside the backticks (`...`) below before
-    // uploading to GitHub—using backticks prevents any comma/quote syntax errors:
-    const firebaseConfig = {
-  apiKey: "AIzaSyCl0ogxwEeDYumLA9wxk7BK56GVkcR8ePk",
-  authDomain: "rs-dashboard-7b458.firebaseapp.com",
-  projectId: "rs-dashboard-7b458",
-  storageBucket: "rs-dashboard-7b458.firebasestorage.app",
-  messagingSenderId: "615687408479",
-  appId: "1:615687408479:web:1e87da3c988d1b72d644ea",
-  measurementId: "G-9T9EEHBGL9"
-};;
+    // Embedded Firebase configuration for instant (<1s) multi-device live sync:
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCl0ogxwEeDYumLA9wxk7BK56GVkcR8ePk",
+      authDomain: "rs-dashboard-7b458.firebaseapp.com",
+      projectId: "rs-dashboard-7b458",
+      storageBucket: "rs-dashboard-7b458.firebasestorage.app",
+      messagingSenderId: "615687408479",
+      appId: "1:615687408479:web:1e87da3c988d1b72d644ea",
+      measurementId: "G-9T9EEHBGL9"
+    };
 
     // 2. AUTOMATED GMAIL RECEIPTS (GOOGLE APPS SCRIPT WEB APP URL):
     const DEFAULT_CLOUD_URL = '';
@@ -1402,7 +1401,7 @@
     }
 
     function updateGithubBakeBanner() {
-      const hasBakedFb = Boolean(DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId);
+      const hasBakedFb = Boolean(typeof DEFAULT_FIREBASE_CONFIG !== 'undefined' && DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey);
       const hasBakedGas = Boolean(DEFAULT_CLOUD_URL && DEFAULT_CLOUD_URL.trim());
       const fbBox = document.getElementById('firebase-status-box');
       if (fbBox && !isFirebaseActive && (hasBakedFb || hasBakedGas) && fbBox.textContent.includes('Not Configured')) {
@@ -1442,13 +1441,16 @@
           if (envCfg && envCfg.apiKey && envCfg.projectId) return envCfg;
         } catch (e) {}
       }
-      if (DEFAULT_FIREBASE_CONFIG) {
+      if (typeof DEFAULT_FIREBASE_CONFIG !== 'undefined' && DEFAULT_FIREBASE_CONFIG) {
         if (typeof DEFAULT_FIREBASE_CONFIG === 'string') {
           const parsedDefault = parseFirebaseConfigInput(DEFAULT_FIREBASE_CONFIG);
           if (parsedDefault && parsedDefault.apiKey && parsedDefault.projectId) return parsedDefault;
         } else if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
           return DEFAULT_FIREBASE_CONFIG;
         }
+      }
+      if (typeof firebaseConfig !== 'undefined' && firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId) {
+        return firebaseConfig;
       }
       try {
         const saved = localStorage.getItem(FIREBASE_CONFIG_KEY);
