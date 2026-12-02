@@ -1080,6 +1080,69 @@
       </form>
     </div>
   </div>
+
+  <!-- Modal: Add / Edit Portal Login User (Admin Only) -->
+  <div id="modal-user" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+        <h3 id="user-modal-title" class="font-bold text-sm">Create Login User</h3>
+        <button type="button" onclick="closeModal('modal-user')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="user-form" class="p-5 space-y-4">
+        <input type="hidden" id="usr-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Display Name</label>
+          <input type="text" id="usr-name" required placeholder="e.g. Club Treasurer"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+            <input type="text" id="usr-username" required autocomplete="off" placeholder="e.g. treasurer"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+            <input type="text" id="usr-password" required autocomplete="off" placeholder="Enter password"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-600">Permission Role</label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-gold-500">
+            <input type="radio" name="usr-role" value="admin" class="mt-0.5 text-gold-500 focus:ring-gold-500" />
+            <div>
+              <div class="text-xs font-bold text-navy-950">Admin</div>
+              <div class="text-[11px] text-slate-500">Full access to users, branding, cloud/email setup, backups &amp; all records.</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-gold-500">
+            <input type="radio" name="usr-role" value="editor" checked class="mt-0.5 text-pitch-600 focus:ring-pitch-500" />
+            <div>
+              <div class="text-xs font-bold text-navy-950">Read-Write / Editor</div>
+              <div class="text-[11px] text-slate-500">Can add/edit/delete transactions, monthly sheet, members &amp; send receipts.</div>
+            </div>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-gold-500">
+            <input type="radio" name="usr-role" value="readonly" class="mt-0.5 text-sky-600 focus:ring-sky-500" />
+            <div>
+              <div class="text-xs font-bold text-navy-950">Read-Only</div>
+              <div class="text-[11px] text-slate-500">Strict view-only access (no edits, no exports, no settings).</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Admin Credential Reset (Authorized Club Gmail Only) -->
   <div id="modal-admin-reset" class="hidden fixed inset-0 z-[55] bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
@@ -1720,6 +1783,7 @@ function doPost(e) {
     // =========================================================================
     document.getElementById('login-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!db) loadDB();
       const u = document.getElementById('login-username').value.trim();
       const p = document.getElementById('login-password').value;
 
