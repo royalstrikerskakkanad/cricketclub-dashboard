@@ -1,6 +1,70 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Strikers Cricket Club — Fund Management Portal</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              950: '#0B1120',
+              900: '#111827',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            gold: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+            },
+            pitch: {
+              500: '#10B981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- White-Screen Error Guard -->
+  <script>
+    window.__RS_BOOT_ERRORS__ = [];
+    window.addEventListener('error', function (ev) {
+      if (ev && ev.message) {
+        window.__RS_BOOT_ERRORS__.push(ev.message + (ev.lineno ? ' (line ' + ev.lineno + ')' : ''));
+      }
+      var loginEl = document.getElementById('login-screen');
+      var appEl = document.getElementById('app-shell');
+      var bothHidden = (!loginEl || loginEl.classList.contains('hidden')) && (!appEl || appEl.classList.contains('hidden'));
+      if (bothHidden && loginEl) {
+        loginEl.classList.remove('hidden');
+      }
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      if (ev && ev.reason) {
+        window.__RS_BOOT_ERRORS__.push(String(ev.reason.message || ev.reason));
+      }
+    });
+  </script>
 
   <!-- Firebase v11 Modular SDK Bridge (For Instant <1s Multi-Device Live Sync) -->
   <script type="module">
@@ -25,7 +89,156 @@
   </script>
 
   <style>
-<!-- ... existing code ... -->
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.7); }
+    .sticky-col { position: sticky; left: 0; z-index: 10; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printable-receipt-area, #printable-receipt-area * { visibility: visible !important; }
+      #printable-receipt-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0B1120 !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased min-h-screen">
+
+  <!-- ===================================================================== -->
+  <!-- 1. CLEAN PRODUCTION LOGIN GATE                                        -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-navy-950 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-navy-950 to-black p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-navy-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 my-auto">
+      <!-- Club Crest & Branding -->
+      <div class="flex flex-col items-center text-center mb-7">
+        <div id="login-logo-container" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gold-500/20 to-navy-800 border border-gold-500/40 flex items-center justify-center shadow-lg shadow-gold-500/10 mb-4 overflow-hidden">
+          <!-- Injected by JS -->
+        </div>
+        <h1 id="login-club-name" class="text-2xl font-extrabold text-white tracking-tight">Royal Strikers Cricket Club</h1>
+        <p class="text-xs font-semibold uppercase tracking-widest text-gold-400 mt-1">Official Fund Management Portal</p>
+        <div id="login-sync-status" class="hidden mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-navy-800 text-slate-300 border border-slate-700">
+          <i data-lucide="cloud" class="w-3.5 h-3.5 text-gold-400"></i>
+          <span>Checking cloud data...</span>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="login-username" required autocomplete="username" placeholder="Enter your username"
+              class="w-full pl-10 pr-4 py-3 rounded-xl bg-navy-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-gold-500 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="Enter your password"
+              class="w-full pl-10 pr-4 py-3 rounded-xl bg-navy-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-gold-500 text-sm" />
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden text-xs text-rose-300 bg-rose-950/70 border border-rose-800 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Invalid username or password. Please try again.</span>
+        </div>
+
+        <button type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-gold-500 to-amber-600 hover:from-gold-400 hover:to-amber-500 active:scale-[0.99] text-navy-950 font-bold text-sm shadow-lg shadow-gold-500/20 transition flex items-center justify-center gap-2 mt-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Sign In</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN APPLICATION SHELL (Hidden until authenticated)                -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-navy-950 text-white border-r border-slate-800 z-30">
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="relative w-11 h-11 rounded-xl bg-navy-800 border border-gold-500/40 overflow-hidden shrink-0 group">
+          <div id="sidebar-logo-container" class="w-full h-full flex items-center justify-center"></div>
+          <label id="sidebar-logo-edit-overlay" title="Change Club Icon"
+            class="hidden absolute inset-0 bg-navy-950/75 opacity-0 group-hover:opacity-100 transition flex items-center justify-center cursor-pointer">
+            <i data-lucide="camera" class="w-4 h-4 text-gold-400"></i>
+            <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+          </label>
+        </div>
+        <div class="min-w-0">
+          <h2 id="sidebar-club-name" class="font-extrabold text-sm text-white truncate">Royal Strikers</h2>
+          <p class="text-[11px] font-semibold text-gold-400">Club Dashboard</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-tab="monthly" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <span>Monthly Sheet</span>
+        </button>
+        <button data-tab="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition">
+          <i data-lucide="receipt" class="w-4 h-4"></i>
+          <span>Transactions</span>
+        </button>
+        <button data-tab="members" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Club Members</span>
+        </button>
+        <button data-tab="users" class="nav-btn admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Users &amp; Permissions</span>
+        </button>
+        <button data-tab="settings" class="nav-btn admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Settings &amp; Backup</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800 space-y-2.5">
+        <div class="px-3 py-2 rounded-xl bg-navy-900 border border-slate-800">
+          <div id="sidebar-user-name" class="text-xs font-bold text-white truncate">Club Admin</div>
+          <div id="sidebar-user-role" class="mt-1"></div>
+        </div>
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-950/60 border border-transparent hover:border-rose-800/60 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="mobile-logo-container" class="lg:hidden w-9 h-9 rounded-xl bg-navy-950 border border-gold-500/40 overflow-hidden shrink-0 flex items-center justify-center"></div>
+            <div class="min-w-0">
+              <h1 id="header-page-title" class="text-base sm:text-lg font-extrabold text-navy-950 truncate">Dashboard</h1>
+              <p id="header-club-name" class="text-[11px] text-slate-500 truncate">Royal Strikers Cricket Club</p>
+            </div>
+          </div>
+
           <div class="flex items-center gap-2">
             <button type="button" id="header-sync-btn" onclick="manualCloudRefresh()" title="Sync latest data from Cloud"
               class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
@@ -33,12 +246,395 @@
               <span id="header-sync-label" class="hidden sm:inline">Local Only</span>
               <i data-lucide="refresh-cw" id="header-sync-icon" class="w-3.5 h-3.5"></i>
             </button>
-<!-- ... existing code ... -->
+            <span id="header-readonly-badge" class="hidden px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-200">
+              View-Only Mode
+            </span>
+            <div id="header-role-badge" class="hidden sm:block"></div>
+            <button onclick="logout()" title="Sign Out" class="lg:hidden p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: DASHBOARD                                                -->
+        <!-- =============================================================== -->
+        <section id="tab-dashboard" class="tab-section relative space-y-6">
+          <div aria-hidden="true" class="pointer-events-none select-none fixed inset-0 lg:left-64 z-0 flex flex-col items-center justify-center overflow-hidden">
+            <div id="dash-bg-logo" class="w-72 h-72 sm:w-96 sm:h-96 opacity-[0.09] blur-[3px] scale-110 transition-all duration-500 flex items-center justify-center"></div>
+            <div id="dash-bg-text" class="mt-2 text-4xl sm:text-6xl font-black uppercase tracking-[0.2em] text-navy-950/[0.06] blur-[1.5px] text-center px-4">
+              ROYAL STRIKERS
+            </div>
+          </div>
+
+          <div class="relative z-10 space-y-6">
+            <div class="relative overflow-hidden rounded-2xl bg-navy-950 text-white p-5 sm:p-6 shadow-md border border-slate-800">
+              <div id="dash-hero-bg-logo" aria-hidden="true" class="pointer-events-none select-none absolute -right-8 -top-10 w-56 h-56 sm:w-72 sm:h-72 opacity-20 blur-[4px] flex items-center justify-center"></div>
+              <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/90 to-navy-950/40"></div>
+
+              <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold uppercase tracking-widest text-gold-400">
+                    <span id="dash-hero-club-name">Royal Strikers</span>
+                    <span>•</span>
+                    <span>Club Dashboard</span>
+                  </div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Club Financial Overview</h2>
+                  <p class="text-xs text-slate-300">Live balance, collections, expenses, and squad insights.</p>
+                </div>
+                <div class="editor-only flex flex-wrap gap-2">
+                  <button onclick="openTransactionModal('income')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shadow-sm transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Add Income</span>
+                  </button>
+                  <button onclick="openTransactionModal('expense')"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-sm transition">
+                    <i data-lucide="minus-circle" class="w-4 h-4"></i>
+                    <span>Add Expense</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="bg-navy-950/95 backdrop-blur-sm text-white rounded-2xl p-5 shadow-md border border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Club Balance</span>
+                  <div class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div id="kpi-balance" class="text-2xl sm:text-3xl font-extrabold text-white">₹0</div>
+                <p class="text-[11px] text-slate-400 mt-1">Net available treasury</p>
+              </div>
+
+              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Collected</span>
+                  <div class="w-9 h-9 rounded-xl bg-emerald-50 text-pitch-600 flex items-center justify-center">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div id="kpi-income" class="text-2xl sm:text-3xl font-extrabold text-pitch-600">₹0</div>
+                <p class="text-[11px] text-slate-400 mt-1">Monthly dues &amp; contributions</p>
+              </div>
+
+              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Club Spend</span>
+                  <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <i data-lucide="trending-down" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div id="kpi-expense" class="text-2xl sm:text-3xl font-extrabold text-rose-600">₹0</div>
+                <p class="text-[11px] text-slate-400 mt-1">Grounds, gear &amp; match costs</p>
+              </div>
+
+              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Active Squad Members</span>
+                  <div class="w-9 h-9 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div id="kpi-active-members" class="text-2xl sm:text-3xl font-extrabold text-navy-950">0</div>
+                <p id="kpi-active-members-sub" class="text-[11px] text-slate-400 mt-1">0 total registered members</p>
+              </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-navy-950 text-sm">Monthly Income vs. Expense</h3>
+                  <span class="text-[11px] text-slate-400">Last 6 active months</span>
+                </div>
+                <div class="relative h-64 w-full">
+                  <canvas id="chart-monthly"></canvas>
+                </div>
+              </div>
+
+              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-navy-950 text-sm">Expense Breakdown</h3>
+                  <span class="text-[11px] text-slate-400">By category</span>
+                </div>
+                <div class="relative h-64 w-full">
+                  <canvas id="chart-categories"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-navy-950 text-sm">Individual Member Contributions</h3>
+                  <span class="text-[11px] text-slate-400">Top contributors</span>
+                </div>
+                <div class="relative h-64 w-full">
+                  <canvas id="chart-members"></canvas>
+                </div>
+              </div>
+
+              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-bold text-navy-950 text-sm">Recent Transactions</h3>
+                  <button onclick="switchTab('transactions')" class="text-xs font-bold text-gold-600 hover:underline">View All</button>
+                </div>
+                <div id="recent-tx-list" class="space-y-2.5 flex-1 overflow-y-auto max-h-64"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: MONTHLY CONTRIBUTION SHEET                               -->
+        <!-- =============================================================== -->
+        <section id="tab-monthly" class="tab-section hidden space-y-5">
+          <div class="bg-navy-950 text-white rounded-2xl p-5 shadow-md border border-slate-800 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="sheet-summary-title" class="text-base font-extrabold text-white">Monthly Collection Summary</h2>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  Default Monthly Fee:
+                  <span id="sheet-default-fee-display" class="font-bold text-gold-400">₹500/mo</span>
+                  <button onclick="openQuickFeeEdit()" class="admin-only ml-1.5 text-[11px] underline text-slate-300 hover:text-gold-400">Edit</button>
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="sheet-collection-rate" class="px-3 py-1 rounded-full text-xs font-bold bg-pitch-500/20 text-pitch-500 border border-pitch-500/40">0% Collected</span>
+                <button onclick="exportMonthlySheetCSV()" class="editor-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-navy-900 rounded-xl p-3 border border-slate-800">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Expected</div>
+                <div id="sheet-expected" class="text-sm sm:text-lg font-extrabold text-white mt-0.5">₹0</div>
+              </div>
+              <div class="bg-navy-900 rounded-xl p-3 border border-slate-800">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Collected</div>
+                <div id="sheet-collected" class="text-sm sm:text-lg font-extrabold text-pitch-500 mt-0.5">₹0</div>
+              </div>
+              <div class="bg-navy-900 rounded-xl p-3 border border-slate-800">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Pending</div>
+                <div id="sheet-pending" class="text-sm sm:text-lg font-extrabold text-gold-400 mt-0.5">₹0</div>
+              </div>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-navy-800 overflow-hidden">
+              <div id="sheet-progress-bar" class="h-full bg-gradient-to-r from-gold-500 to-pitch-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1">
+              <select id="sheet-year" onchange="renderMonthlySheet()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-navy-950 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+              <div class="relative flex-1 min-w-[180px]">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="sheet-search" oninput="renderMonthlySheet()" placeholder="Search squad member..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+              </div>
+              <select id="sheet-status-filter" onchange="renderMonthlySheet()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="all">All Active Members</option>
+                <option value="pending">Has Pending Dues</option>
+                <option value="paid">All Caught Up</option>
+              </select>
+            </div>
+            <p class="text-[11px] text-slate-400">Click any month cell to record or update payment.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="sticky-col bg-slate-50 py-3 px-4 border-r border-slate-200 min-w-[160px]">Member</th>
+                    <th class="py-3 px-2 text-center">Jan</th>
+                    <th class="py-3 px-2 text-center">Feb</th>
+                    <th class="py-3 px-2 text-center">Mar</th>
+                    <th class="py-3 px-2 text-center">Apr</th>
+                    <th class="py-3 px-2 text-center">May</th>
+                    <th class="py-3 px-2 text-center">Jun</th>
+                    <th class="py-3 px-2 text-center">Jul</th>
+                    <th class="py-3 px-2 text-center">Aug</th>
+                    <th class="py-3 px-2 text-center">Sep</th>
+                    <th class="py-3 px-2 text-center">Oct</th>
+                    <th class="py-3 px-2 text-center">Nov</th>
+                    <th class="py-3 px-2 text-center">Dec</th>
+                    <th class="py-3 px-3 text-right border-l border-slate-200">Year Paid</th>
+                    <th class="py-3 px-3 text-right">Year Pending</th>
+                  </tr>
+                </thead>
+                <tbody id="monthly-sheet-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: TRANSACTIONS LEDGER                                      -->
+        <!-- =============================================================== -->
+        <section id="tab-transactions" class="tab-section hidden space-y-5">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="relative flex-1 min-w-[200px]">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="tx-filter-search" oninput="renderTransactions()" placeholder="Search category, notes, member..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+              </div>
+              <div class="editor-only flex flex-wrap gap-2">
+                <button onclick="openTransactionModal('income')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Income
+                </button>
+                <button onclick="openTransactionModal('expense')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                  <i data-lucide="minus" class="w-4 h-4"></i> Expense
+                </button>
+                <button onclick="exportTransactionsCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">
+                  <i data-lucide="download" class="w-4 h-4"></i> CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <select id="tx-filter-type" onchange="renderTransactions()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="all">All Types</option>
+                <option value="income">Income Only</option>
+                <option value="expense">Expense Only</option>
+              </select>
+              <select id="tx-filter-category" onchange="renderTransactions()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="all">All Categories</option>
+              </select>
+              <div class="relative" id="tx-filter-member-wrap">
+                <input type="hidden" id="tx-filter-member" value="all" />
+                <div class="relative">
+                  <i data-lucide="user-search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input type="text" id="tx-filter-member-search" autocomplete="off" placeholder="Filter member..."
+                    onfocus="openFilterMemberDropdown()" oninput="renderFilterMemberDropdown()"
+                    class="w-full pl-8 pr-7 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                  <button type="button" id="tx-filter-member-clear" onclick="selectFilterMember('all')"
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div id="tx-filter-member-dropdown" class="hidden absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg z-30 py-1 text-xs"></div>
+              </div>
+              <select id="tx-filter-mode" onchange="renderTransactions()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="all">All Modes</option>
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Date</th>
+                    <th class="py-3.5 px-4">Category &amp; Notes</th>
+                    <th class="py-3.5 px-4">Member</th>
+                    <th class="py-3.5 px-4">Mode</th>
+                    <th class="py-3.5 px-4 text-right">Amount</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: SQUAD & CLUB MEMBERS                                     -->
+        <!-- =============================================================== -->
+        <section id="tab-members" class="tab-section hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-navy-950">Squad &amp; Club Members</h2>
+              <p class="text-xs text-slate-500">Club members tracked for monthly dues &amp; match contributions (no login account required).</p>
+            </div>
+            <div class="editor-only flex flex-wrap gap-2">
+              <button onclick="exportMembersCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-navy-950 text-xs font-bold transition">
+                <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+              </button>
+              <button onclick="openMemberModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Add Member
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="members-search" oninput="renderMembers()" placeholder="Type letters to search member by name, role, phone, or email..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+          </div>
+
+          <div id="members-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 5: USERS & PERMISSIONS (ADMIN ONLY)                         -->
+        <!-- =============================================================== -->
+        <section id="tab-users" class="tab-section hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-navy-950">Portal Users &amp; Permissions</h2>
+              <p class="text-xs text-slate-500">Create Admin, Read-Write / Editor, or strict Read-Only login accounts.</p>
+            </div>
+            <button onclick="openUserModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold shadow-sm transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Create Login User
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="users-search" oninput="renderUsers()" placeholder="Type letters to search user by display name, username, or role..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Display Name</th>
+                    <th class="py-3.5 px-4">Username</th>
+                    <th class="py-3.5 px-4">Role</th>
+                    <th class="py-3.5 px-4">Permissions</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- =============================================================== -->
         <!-- TAB 6: SETTINGS & BACKUP (ADMIN ONLY)                           -->
         <!-- =============================================================== -->
         <section id="tab-settings" class="tab-section hidden space-y-6">
-          <!-- Instant Real-Time Database Card (Firebase Firestore — 100% Free Spark Plan) -->
+          <!-- Instant Real-Time Database Card (Firebase Firestore — Free Forever) -->
           <div id="firebase-setup-card" class="bg-white rounded-2xl p-6 shadow-sm border border-emerald-200 space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -46,17 +642,17 @@
                   <i data-lucide="zap" class="w-4 h-4 text-gold-500"></i>
                   <span>Instant Real-Time Database (Firebase Firestore — Free Forever)</span>
                 </h3>
-                <p class="text-xs text-slate-500 mt-0.5">Updates Laptop, Mobile &amp; Incognito browsers in under 1 second automatically with zero manual refresh.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Updates Laptop, Mobile &amp; Incognito browsers in under 1 second automatically.</p>
               </div>
               <span id="firebase-badge-pill" class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Not Connected</span>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <li>Open <span class="font-semibold text-navy-950">console.firebase.google.com</span> with <span class="font-semibold">royalstrikers.kakkanad@gmail.com</span> and click <span class="font-semibold">Create a project</span> (Free Spark Plan, no card needed).</li>
-                <li>Go to <span class="font-semibold text-navy-950">Build → Firestore Database → Create database</span> → choose <span class="font-semibold">Start in test mode</span> (or allow read/write for signed-in users).</li>
+                <li>Open <span class="font-semibold text-navy-950">console.firebase.google.com</span> with <span class="font-semibold">royalstrikers.kakkanad@gmail.com</span> and select your project.</li>
+                <li>Go to <span class="font-semibold text-navy-950">Build → Firestore Database → Create database</span> → choose <span class="font-semibold">Start in test mode</span>.</li>
                 <li>Go to <span class="font-semibold text-navy-950">Build → Authentication → Get started → Sign-in method</span> → enable <span class="font-semibold">Anonymous</span> and click Save.</li>
-                <li>Go to <span class="font-semibold text-navy-950">Project Settings (gear icon) → Your apps → Web (&lt;/&gt;)</span>, register the app, and paste the <code>firebaseConfig</code> block on the right.</li>
+                <li>Go to <span class="font-semibold text-navy-950">Project Settings (gear icon) → General → Your apps → Web (&lt;/&gt;)</span> and paste the <code>firebaseConfig</code> block on the right.</li>
               </ol>
 
               <div class="space-y-3">
@@ -90,31 +686,589 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Club Branding & Logo -->
-<!-- ... existing code ... -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+              <div>
+                <h3 class="font-extrabold text-navy-950 text-base">Club Branding &amp; Logo</h3>
+                <p class="text-xs text-slate-500">Customize your club name, icon, default monthly fee, and source email.</p>
+              </div>
+
+              <div class="flex items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div id="settings-logo-preview" class="w-16 h-16 rounded-2xl bg-navy-950 border border-gold-500/40 overflow-hidden flex items-center justify-center shrink-0"></div>
+                <div class="space-y-2">
+                  <div class="flex flex-wrap gap-2">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold cursor-pointer transition">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                      <span>Upload Club Icon</span>
+                      <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+                    </label>
+                    <button type="button" onclick="resetClubLogo()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                      Reset Icon
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-slate-400">PNG, JPG, SVG, or WebP. Automatically optimized.</p>
+                </div>
+              </div>
+
+              <form id="branding-form" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Cricket Club Name</label>
+                  <input type="text" id="set-club-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Default Monthly Fee (₹)</label>
+                    <input type="number" id="set-monthly-fee" required min="1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Club Source Email</label>
+                    <input type="email" id="set-club-email" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                  </div>
+                </div>
+                <div class="pt-1">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold shadow-sm transition">
+                    Save Club Settings
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Automated Email Setup (Free Google Apps Script) -->
+            <div id="auto-email-setup-card" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-navy-950 text-base flex items-center gap-2">
+                    <i data-lucide="mail-check" class="w-4 h-4 text-pitch-600"></i>
+                    <span>Automated Gmail Receipts (Apps Script)</span>
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Sends automatic HTML receipts from <span id="gas-source-email-label" class="font-semibold text-navy-950">royalstrikers.kakkanad@gmail.com</span>.</p>
+                </div>
+              </div>
+
+              <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <li>Sign in to <span class="font-semibold">script.google.com</span> with your club Gmail and open/create your project.</li>
+                <li>Click <span class="font-semibold">Copy Combined Apps Script Code</span> below, paste it into the editor, and click <span class="font-semibold">Save</span>.</li>
+                <li>Click <span class="font-semibold">Deploy → New deployment → Web app</span>. Set Execute as <span class="font-semibold">Me</span> and Who has access to <span class="font-semibold">Anyone</span>.</li>
+                <li>Paste the Web App URL below and click <span class="font-semibold">Save &amp; Sync</span>.</li>
+              </ol>
+
+              <button type="button" onclick="copyAppsScriptCode()" class="w-full py-2.5 px-4 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>Copy Combined Apps Script Code</span>
+              </button>
+
+              <div class="space-y-2.5 pt-1">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Google Apps Script Web App URL</label>
+                  <div class="flex gap-2">
+                    <input type="url" id="set-gas-url" placeholder="https://script.google.com/macros/s/.../exec"
+                      class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                    <button type="button" onclick="saveGasWebhook()" class="px-4 py-2 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shrink-0 transition">
+                      Save &amp; Sync
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                  <button type="button" onclick="pushToCloud(true)" class="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                    <span>Push Drive</span>
+                  </button>
+                  <button type="button" onclick="pullFromCloud(false)" class="py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+                    <span>Pull Drive</span>
+                  </button>
+                  <button type="button" onclick="copyMobileSyncLink()" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-pitch-600 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>Copy Link</span>
+                  </button>
+                </div>
+
+                <div id="cloud-diagnostic-box" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                  Apps Script Status: <span class="font-bold text-amber-600">Optional</span> — Used for Automated Gmail receipts.
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Send Test Email To</label>
+                  <div class="flex gap-2">
+                    <input type="email" id="set-gas-test-email" placeholder="recipient@email.com"
+                      class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                    <button type="button" onclick="testGasWebhook()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 text-xs font-bold shrink-0 transition">
+                      Send Test Email
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zero-Cost Backup & Export -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-navy-950 text-base">Zero-Cost Data Backup &amp; Export</h3>
+                <p class="text-xs text-slate-500">Download full JSON backups anytime to keep your club data 100% safe across devices.</p>
+              </div>
+              <span id="last-backup-label" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Last Backup: Never</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <button onclick="downloadFullBackup()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold transition">
+                <i data-lucide="download" class="w-4 h-4"></i> Full Backup (JSON)
+              </button>
+              <label class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold cursor-pointer transition">
+                <i data-lucide="upload" class="w-4 h-4"></i> Restore JSON
+                <input type="file" accept=".json" class="hidden" onchange="handleRestoreJSON(event)" />
+              </label>
+              <button onclick="exportTransactionsCSV()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 text-xs font-bold transition">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Transactions CSV
+              </button>
+              <button onclick="exportMonthlySheetCSV()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 text-xs font-bold transition">
+                <i data-lucide="calendar" class="w-4 h-4"></i> Monthly Sheet CSV
+              </button>
+              <button onclick="exportMembersCSV()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 text-xs font-bold transition">
+                <i data-lucide="users" class="w-4 h-4"></i> Members CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h4 class="font-bold text-rose-600 text-sm flex items-center gap-2">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>Reset All Club Records</span>
+              </h4>
+              <p class="text-xs text-slate-500 mt-0.5">Clears all members, monthly contributions, and transactions while preserving your login users and settings.</p>
+            </div>
+            <button onclick="confirmResetClubData()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0 transition">
+              Reset Club Data
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-navy-950 border-t border-slate-800 flex items-center justify-between py-2 px-1">
+      <button data-tab="dashboard" class="mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span class="truncate">Home</span>
+      </button>
+      <button data-tab="monthly" class="mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
+        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+        <span class="truncate">Monthly</span>
+      </button>
+      <button data-tab="transactions" class="mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
+        <i data-lucide="receipt" class="w-4 h-4"></i>
+        <span class="truncate">Ledger</span>
+      </button>
+      <button data-tab="members" class="mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span class="truncate">Members</span>
+      </button>
+      <button data-tab="users" class="mobile-nav-btn admin-only flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span class="truncate">Users</span>
+      </button>
+      <button data-tab="settings" class="mobile-nav-btn admin-only flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+        <span class="truncate">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MODALS                                                             -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal: Record / Update Monthly Contribution -->
+  <div id="modal-monthly" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Record Monthly Contribution</h3>
+          <p id="mc-subtitle" class="text-[11px] text-gold-400 mt-0.5">Member • Month Year</p>
+        </div>
+        <button onclick="closeModal('modal-monthly')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="monthly-form" class="p-5 space-y-4">
+        <input type="hidden" id="mc-member-id" />
+        <input type="hidden" id="mc-year" />
+        <input type="hidden" id="mc-month" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Paid (₹)</label>
+            <input type="number" id="mc-amount" required min="1" step="any" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            <p id="mc-expected-hint" class="text-[10px] text-slate-400 mt-1">Expected fee: ₹500</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Date</label>
+            <input type="date" id="mc-date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+          <select id="mc-mode" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes</label>
+          <input type="text" id="mc-notes" placeholder="e.g. Monthly Contribution" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 cursor-pointer">
+          <input type="checkbox" id="mc-notify-toggle" checked class="rounded text-pitch-600 focus:ring-pitch-500 w-4 h-4" />
+          <span class="text-xs font-semibold text-navy-950">Send Automated Email Receipt after saving</span>
+        </label>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="mc-clear-btn" onclick="clearMonthlyEntry()" class="hidden px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+            Mark Unpaid
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="closeModal('modal-monthly')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold">Save Payment</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Club Receipt & Automated Email Notification -->
+  <div id="modal-notify" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bell" class="w-4 h-4 text-gold-400"></i>
+          <h3 class="font-bold text-sm">Club Receipt &amp; Notification</h3>
+        </div>
+        <button onclick="closeModal('modal-notify')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="printable-receipt-area" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="receipt-logo-box" class="w-11 h-11 rounded-xl bg-navy-950 border border-gold-500/40 overflow-hidden flex items-center justify-center shrink-0"></div>
+              <div class="min-w-0">
+                <div id="receipt-club-name" class="font-extrabold text-navy-950 text-sm truncate">Royal Strikers Cricket Club</div>
+                <div id="receipt-source-email" class="text-[11px] text-slate-500 truncate">royalstrikers.kakkanad@gmail.com</div>
+              </div>
+            </div>
+            <span id="receipt-type-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-pitch-600 shrink-0">Payment Receipt</span>
+          </div>
+
+          <div id="receipt-details-grid" class="grid grid-cols-2 gap-3 text-xs"></div>
+        </div>
+
+        <div id="auto-email-status-banner"></div>
+
+        <div class="px-3.5 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-amber-900 shrink-0">Recipients:</span>
+          <span id="notify-recipients-summary" class="font-mono text-[11px] text-amber-800 truncate">No email address on file</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="sendWhatsAppReceipt()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>WhatsApp</span>
+          </button>
+          <button type="button" onclick="copyReceiptText()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Text</span>
+          </button>
+          <button type="button" onclick="window.print()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print / PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Transaction -->
+  <div id="modal-transaction" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+        <h3 id="tx-modal-title" class="font-bold text-sm">Add Transaction</h3>
+        <button onclick="closeModal('modal-transaction')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="tx-form" class="p-5 space-y-4">
+        <input type="hidden" id="tx-id" />
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button type="button" id="tx-btn-income" onclick="setTxType('income')" class="py-2 rounded-lg text-xs font-bold transition">Income</button>
+          <button type="button" id="tx-btn-expense" onclick="setTxType('expense')" class="py-2 rounded-lg text-xs font-bold transition">Expense</button>
+        </div>
+        <input type="hidden" id="tx-type" value="income" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (₹)</label>
+            <input type="number" id="tx-amount" required min="1" step="any" placeholder="500" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+            <input type="date" id="tx-date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+            <select id="tx-category" required onchange="toggleOtherCategoryInput()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+            <select id="tx-mode" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="UPI">UPI</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tx-other-category-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-amber-700 mb-1">Specify Other Category <span class="text-rose-500">*</span></label>
+          <input type="text" id="tx-other-category" placeholder="e.g., Trophy Engraving, Medical Kit, Guest Fee"
+            class="w-full px-3 py-2.5 rounded-xl bg-amber-50/50 border border-amber-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+
+        <div class="relative" id="tx-member-picker-wrap">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Member (Optional — Type to Search)</label>
+          <input type="hidden" id="tx-member" value="" />
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="tx-member-search" autocomplete="off" placeholder="— Club / General — (or type name...)"
+              onfocus="openTxMemberDropdown()" oninput="renderTxMemberDropdown()"
+              class="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            <button type="button" id="tx-member-clear" onclick="selectTxMember('')" title="Clear Member"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="tx-member-dropdown" class="hidden absolute left-0 right-0 mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl z-40 py-1 text-sm"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes</label>
+          <input type="text" id="tx-notes" placeholder="e.g. Sunday Turf Booking" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="tx-notify-check" checked onchange="toggleTxNotifyTarget()" class="rounded text-pitch-600 focus:ring-pitch-500 w-4 h-4" />
+            <span class="text-xs font-semibold text-navy-950">Send Automated Email after saving</span>
+          </label>
+          <div id="tx-notify-target-wrap" class="pl-6">
+            <select id="tx-notify-target" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="member" selected>Linked Member Only</option>
+              <option value="all">All Active Members with Email</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Club Member -->
+  <div id="modal-member" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+        <h3 id="member-modal-title" class="font-bold text-sm">Add Club Member</h3>
+        <button onclick="closeModal('modal-member')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="member-form" class="p-5 space-y-4">
+        <input type="hidden" id="mem-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+          <input type="text" id="mem-name" required placeholder="e.g. Arjun Menon" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp / Phone</label>
+            <input type="tel" id="mem-phone" required placeholder="+91 9876543210" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email (for Receipts)</label>
+            <input type="email" id="mem-email" placeholder="player@email.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Playing Role</label>
+            <select id="mem-role" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="Batsman">Batsman</option>
+              <option value="Bowler">Bowler</option>
+              <option value="All-Rounder">All-Rounder</option>
+              <option value="Wicketkeeper">Wicketkeeper</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select id="mem-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Custom Monthly Fee (₹, optional override)</label>
+          <input type="number" id="mem-custom-fee" min="0" placeholder="Leave blank to use club default" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-member')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create / Edit Portal Login User (Admin Only) -->
+  <div id="modal-user" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+        <h3 id="user-modal-title" class="font-bold text-sm">Create Login User</h3>
+        <button onclick="closeModal('modal-user')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="user-form" class="p-5 space-y-4">
+        <input type="hidden" id="usr-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Display Name</label>
+          <input type="text" id="usr-name" required placeholder="e.g. Club Treasurer" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Login Username</label>
+            <input type="text" id="usr-username" required placeholder="e.g. treasurer" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Login Password</label>
+            <input type="text" id="usr-password" required placeholder="Set password" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Access Permission Level</label>
+          <div class="space-y-2">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="usr-role" value="admin" class="mt-0.5 text-gold-500 focus:ring-gold-500" />
+              <div class="text-xs">
+                <div class="font-bold text-navy-950">Admin</div>
+                <div class="text-[11px] text-slate-500">Full access (Users, Branding, Cloud Sync, Ledger &amp; Backups)</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="usr-role" value="editor" checked class="mt-0.5 text-pitch-600 focus:ring-pitch-500" />
+              <div class="text-xs">
+                <div class="font-bold text-navy-950">Read-Write / Editor</div>
+                <div class="text-[11px] text-slate-500">Add/Edit Transactions, Monthly Sheet, Receipts &amp; Squad</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="radio" name="usr-role" value="readonly" class="mt-0.5 text-sky-600 focus:ring-sky-500" />
+              <div class="text-xs">
+                <div class="font-bold text-navy-950">Read-Only</div>
+                <div class="text-[11px] text-slate-500">Strict View-Only access (No edits, no exports)</div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-user')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Confirmation -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[55] bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="font-bold text-navy-950 text-sm">Confirm Action</h3>
+      </div>
+      <p id="confirm-message" class="text-xs sm:text-sm text-slate-600">Are you sure?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('modal-confirm')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. APPLICATION JAVASCRIPT                                             -->
+  <!-- ===================================================================== -->
   <script>
     // =========================================================================
     // CONSTANTS & CATEGORIES
     // =========================================================================
-    // 1. INSTANT LIVE SYNC (FIREBASE FIRESTORE — RECOMMENDED):
+    // 1. INSTANT LIVE SYNC (FIREBASE FIRESTORE):
     // Paste your Firebase config object below before uploading to GitHub so
     // every laptop, mobile phone & Incognito window syncs instantly (<1s):
     const DEFAULT_FIREBASE_CONFIG = null;
-    // Example:
-    // const DEFAULT_FIREBASE_CONFIG = {
-    //   apiKey: "AIzaSy...",
-    //   authDomain: "royal-strikers.firebaseapp.com",
-    //   projectId: "royal-strikers",
-    //   appId: "1:123456789:web:abcdef"
-    // };
 
     // 2. AUTOMATED GMAIL RECEIPTS (GOOGLE APPS SCRIPT WEB APP URL):
     const DEFAULT_CLOUD_URL = '';
     const FIREBASE_CONFIG_KEY = 'royal_strikers_firebase_config';
     const CLOUD_URL_KEY = 'royal_strikers_cloud_url';
     const STORAGE_KEY = 'royal_strikers_portal_v3';
-    const LIVE_SYNC_INTERVAL_MS = 15000; // Fallback polling for Apps Script mode
+    const ADMIN_RESET_LOCAL_FLAG = 'royal_strikers_admin_reset_v1';
+    const LIVE_SYNC_INTERVAL_MS = 15000;
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-<!-- ... existing code ... -->
+
+    const INCOME_CATEGORIES = [
+      'Monthly Contribution', 'Match Split', 'Sponsorship', 'Tournament Prize', 'Donation', 'Fine', 'Other'
+    ];
+    const EXPENSE_CATEGORIES = [
+      'Ground Rent', 'Balls & Kit', 'Match Fees', 'Refreshments', 'Tournament Entry', 'Jersey & Gear', 'Maintenance', 'Other'
+    ];
+
+    const DEFAULT_CREST_SVG = `
+      <svg viewBox="0 0 64 64" class="w-full h-full p-2" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M32 4L54 12V30C54 44.5 44.5 55.5 32 60C19.5 55.5 10 44.5 10 30V12L32 4Z" fill="#0B1120" stroke="#F59E0B" stroke-width="3"/>
+        <path d="M22 42L42 18" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+        <path d="M40 16L45 21" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"/>
+        <path d="M24 47H40" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let db = null;
+    let currentUser = null;
+    let activeNotifyContext = null;
+    let chartMonthly = null;
+    let chartCategories = null;
+    let chartMembers = null;
     let cloudPushTimer = null;
     let liveSyncTimer = null;
     let isCloudBusy = false;
@@ -130,6 +1284,69 @@
     let isFirebaseActive = false;
     let fbInitialSyncPromise = null;
 
+    function createBlankProductionData() {
+      return {
+        settings: {
+          clubName: 'Royal Strikers Cricket Club',
+          defaultMonthlyFee: 500,
+          clubEmail: 'royalstrikers.kakkanad@gmail.com',
+          gasWebhookUrl: DEFAULT_CLOUD_URL || '',
+          clubLogo: null,
+          lastBackupDate: null
+        },
+        users: [
+          { id: 'u_admin', displayName: 'Club Admin', username: 'admin', password: 'admin123', role: 'admin' }
+        ],
+        members: [],
+        monthlyContributions: {},
+        transactions: []
+      };
+    }
+
+    function ensureDefaultAdminCredentials() {
+      if (!db) return false;
+      if (!Array.isArray(db.users)) db.users = [];
+      let adminUser = db.users.find(u => u.role === 'admin');
+      if (adminUser) {
+        if (adminUser.username === 'admin' && adminUser.password === 'admin123') return false;
+        adminUser.username = 'admin';
+        adminUser.password = 'admin123';
+      } else {
+        db.users.unshift({
+          id: 'u_admin',
+          displayName: 'Club Admin',
+          username: 'admin',
+          password: 'admin123',
+          role: 'admin'
+        });
+      }
+      return true;
+    }
+
+    function isAnyModalOpen() {
+      const modalIds = [
+        'modal-monthly',
+        'modal-notify',
+        'modal-transaction',
+        'modal-member',
+        'modal-user',
+        'modal-confirm'
+      ];
+      return modalIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    function updateGithubBakeBanner() {
+      const hasBakedFb = Boolean(DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId);
+      const hasBakedGas = Boolean(DEFAULT_CLOUD_URL && DEFAULT_CLOUD_URL.trim());
+      const fbBox = document.getElementById('firebase-status-box');
+      if (fbBox && !isFirebaseActive && (hasBakedFb || hasBakedGas) && fbBox.textContent.includes('Not Configured')) {
+        fbBox.innerHTML = `Firebase Status: <span class="font-bold text-sky-600">Initializing Cloud Sync...</span>`;
+      }
+    }
+
     function getAppId() {
       return typeof __app_id !== 'undefined' && __app_id ? __app_id : 'royal-strikers-cricket-club';
     }
@@ -139,13 +1356,11 @@
       const cleaned = rawText.trim();
       if (!cleaned) return null;
 
-      // Try standard JSON first
       try {
         const obj = JSON.parse(cleaned);
         if (obj && obj.apiKey && obj.projectId) return obj;
       } catch (e) {}
 
-      // Fallback: extract key-value pairs from pasted JS firebaseConfig = { ... } snippet
       const keys = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'];
       const extracted = {};
       keys.forEach(k => {
@@ -158,18 +1373,15 @@
     }
 
     function getFirebaseConfig() {
-      // 1. Environment-provided config (Canvas / Hosted preview)
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try {
           const envCfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
           if (envCfg && envCfg.apiKey && envCfg.projectId) return envCfg;
         } catch (e) {}
       }
-      // 2. Baked-in GitHub config
       if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
         return DEFAULT_FIREBASE_CONFIG;
       }
-      // 3. Saved in Settings (localStorage)
       try {
         const saved = localStorage.getItem(FIREBASE_CONFIG_KEY);
         if (saved) {
@@ -212,7 +1424,6 @@
         return false;
       }
 
-      // Wait briefly if the ES module bridge is still loading
       if (!window.FB_MOD) {
         await new Promise((resolve) => {
           const done = () => resolve();
@@ -242,7 +1453,6 @@
         fbAuth = window.FB_MOD.getAuth(fbApp);
         fbDb = window.FB_MOD.getFirestore(fbApp);
 
-        // RULE 3: Authenticate BEFORE any Firestore queries
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await window.FB_MOD.signInWithCustomToken(fbAuth, __initial_auth_token);
           fbUser = cred.user;
@@ -253,10 +1463,7 @@
 
         if (!fbUser) return false;
 
-        // RULE 1: Strict path /artifacts/{appId}/public/data/{collectionName}/{docId}
         const mainDocRef = window.FB_MOD.doc(fbDb, 'artifacts', getAppId(), 'public', 'data', 'club_portal', 'main_db');
-
-        // Initial read so login credentials & data are ready immediately
         const snap = await window.FB_MOD.getDoc(mainDocRef);
         isFirebaseActive = true;
         hasPulledFromCloud = true;
@@ -280,13 +1487,11 @@
             }
           }
         } else {
-          // Seed cloud document if we already have local members/transactions
           if (db && (db.members.length > 0 || db.transactions.length > 0 || db.users.length > 1)) {
             await pushToFirebase(false);
           }
         }
 
-        // Real-time onSnapshot listener (<1s instant updates across all devices)
         fbUnsubscribe = window.FB_MOD.onSnapshot(
           mainDocRef,
           (docSnap) => {
@@ -447,10 +1652,42 @@
         await pullFromCloud(false);
       }
     }
-<!-- ... existing code ... -->
-      if (loginConnectBox) {
-        loginConnectBox.classList.toggle('hidden', isFirebaseActive || !!getCloudUrl());
+
+    function getCloudUrl() {
+      return (
+        (db && db.settings && db.settings.gasWebhookUrl) ||
+        localStorage.getItem(CLOUD_URL_KEY) ||
+        DEFAULT_CLOUD_URL ||
+        ''
+      ).trim();
+    }
+
+    function updateCloudSyncUI(status, labelText) {
+      const dot = document.getElementById('header-sync-dot');
+      const lbl = document.getElementById('header-sync-label');
+      const icon = document.getElementById('header-sync-icon');
+      const loginStatus = document.getElementById('login-sync-status');
+
+      if (dot && lbl) {
+        if (status === 'syncing') {
+          dot.className = 'w-2 h-2 rounded-full bg-sky-500 animate-pulse';
+          lbl.textContent = labelText || 'Syncing...';
+          if (icon) icon.classList.add('animate-spin');
+        } else if (status === 'synced') {
+          dot.className = 'w-2 h-2 rounded-full bg-pitch-500';
+          lbl.textContent = labelText || 'Cloud Synced';
+          if (icon) icon.classList.remove('animate-spin');
+        } else if (status === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          lbl.textContent = labelText || 'Sync Error';
+          if (icon) icon.classList.remove('animate-spin');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          lbl.textContent = labelText || 'Local Only';
+          if (icon) icon.classList.remove('animate-spin');
+        }
       }
+
       updateGithubBakeBanner();
 
       if (loginStatus) {
@@ -465,11 +1702,48 @@
           } else if (status === 'error') {
             loginStatus.innerHTML = `<i data-lucide="cloud-off" class="w-3.5 h-3.5 text-rose-400"></i><span>Offline — using local data</span>`;
           }
-          lucide.createIcons();
+          if (window.lucide) lucide.createIcons();
         }
       }
     }
-<!-- ... existing code ... -->
+
+    function loadDB() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const cloudParam = params.get('cloud');
+        if (cloudParam && cloudParam.startsWith('https://script.google.com/')) {
+          localStorage.setItem(CLOUD_URL_KEY, cloudParam.trim());
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          db = JSON.parse(raw);
+          if (!db.settings) db.settings = {};
+          if (!db.settings.clubEmail) db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com';
+          if (!db.settings.gasWebhookUrl) {
+            db.settings.gasWebhookUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
+          }
+          if (db.settings.gasWebhookUrl) localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
+          if (!localStorage.getItem(ADMIN_RESET_LOCAL_FLAG)) {
+            ensureDefaultAdminCredentials();
+            localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
+            saveDB(false);
+          }
+          return;
+        }
+      } catch (e) {
+        console.error('Failed to load localStorage:', e);
+      }
+      db = createBlankProductionData();
+      const savedCloud = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
+      if (savedCloud) db.settings.gasWebhookUrl = savedCloud;
+      localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
+      saveDB(false);
+    }
+
     function saveDB(syncCloud = true) {
       try {
         if (syncCloud && db) {
@@ -493,7 +1767,111 @@
         }
       }
     }
-<!-- ... existing code ... -->
+
+    async function pullFromCloud(silent = false) {
+      const url = getCloudUrl();
+      const diagBox = document.getElementById('cloud-diagnostic-box');
+      if (!url) {
+        updateCloudSyncUI('local', 'Local Only');
+        if (!silent) showToast('Apps Script URL not configured in Settings.', 'info');
+        return false;
+      }
+      if (isCloudBusy) return false;
+      isCloudBusy = true;
+
+      if (!silent) updateCloudSyncUI('syncing', 'Syncing...');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=load_db&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (jsonErr) {
+          updateCloudSyncUI('error', 'Redeploy Script');
+          if (!silent) showToast('Apps Script returned an error. Redeploy with Combined Code.', 'error');
+          return false;
+        }
+
+        hasPulledFromCloud = true;
+        if (parsed && parsed.empty) {
+          updateCloudSyncUI('synced', 'Drive Connected');
+          if (!silent) showToast('Drive connected (empty — click Push Drive from laptop).', 'info');
+          return true;
+        }
+
+        if (parsed && parsed.settings && Array.isArray(parsed.users) && Array.isArray(parsed.members)) {
+          db = parsed;
+          db.settings.gasWebhookUrl = url;
+          localStorage.setItem(CLOUD_URL_KEY, url);
+          saveDB(false);
+
+          if (!isAnyModalOpen()) {
+            if (currentUser) {
+              const refreshedUser = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
+              if (refreshedUser) { currentUser = refreshedUser; applyRolePermissions(); }
+              renderAll();
+            } else {
+              renderBranding();
+            }
+          }
+          const summary = `${db.members.length} member(s), ${db.transactions.length} transaction(s)`;
+          updateCloudSyncUI('synced', 'Live Sync On');
+          if (diagBox) diagBox.innerHTML = `Apps Script Status: <span class="font-bold text-pitch-600">Synced</span> — Loaded ${summary} from Google Drive.`;
+          if (!silent) showToast(`Synced from Drive (${summary})!`);
+          return true;
+        }
+        return false;
+      } catch (err) {
+        updateCloudSyncUI('error', 'Sync Offline');
+        if (!silent) showToast('Could not reach Apps Script URL.', 'error');
+        return false;
+      } finally {
+        isCloudBusy = false;
+      }
+    }
+
+    async function pushToCloud(showSuccessToast = false) {
+      const url = getCloudUrl();
+      const diagBox = document.getElementById('cloud-diagnostic-box');
+      if (!url) {
+        if (showSuccessToast) showToast('Please paste and save your Google Apps Script URL first.', 'error');
+        return;
+      }
+
+      updateCloudSyncUI('syncing', 'Saving...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save_db',
+            db: db
+          })
+        });
+        const text = await res.text();
+        let parsed = null;
+        try { parsed = JSON.parse(text); } catch (e) {}
+
+        if (parsed && parsed.status === 'saved') {
+          const summary = `${db.members.length} member(s), ${db.transactions.length} transaction(s)`;
+          updateCloudSyncUI('synced', 'Live Sync On');
+          if (diagBox) diagBox.innerHTML = `Apps Script Status: <span class="font-bold text-pitch-600">Saved</span> — ${summary} saved to Google Drive.`;
+          if (showSuccessToast) showToast(`Saved ${summary} to Google Drive!`);
+        } else {
+          updateCloudSyncUI('error', 'Redeploy Script');
+          if (showSuccessToast) showToast('Save failed! Redeploy Apps Script with Combined Code.', 'error');
+        }
+      } catch (err) {
+        updateCloudSyncUI('error', 'Save Failed');
+        if (showSuccessToast) showToast('Failed to push data to Google Drive.', 'error');
+      }
+    }
+
     function startLiveSyncLoop() {
       if (liveSyncTimer) clearInterval(liveSyncTimer);
       liveSyncTimer = setInterval(() => {
@@ -502,23 +1880,298 @@
         }
       }, LIVE_SYNC_INTERVAL_MS);
     }
-<!-- ... existing code ... -->
+
+    function copyMobileSyncLink() {
+      const url = getCloudUrl();
+      if (!url) {
+        showToast('Save your Google Apps Script Web App URL first.', 'error');
+        return;
+      }
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}?cloud=${encodeURIComponent(url)}`;
+      const ta = document.createElement('textarea');
+      ta.value = shareUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Mobile Sync Link copied! Open it on your phone.');
+    }
+
+    function copyAppsScriptCode() {
+      const code = `var DB_FILE_NAME = "royal_strikers_db.json";
+
+function doGet(e) {
+  var files = DriveApp.getFilesByName(DB_FILE_NAME);
+  if (files.hasNext()) {
+    var content = files.next().getBlob().getDataAsString();
+    return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ empty: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+
+  if (data.action === "save_db" && data.db) {
+    var jsonStr = JSON.stringify(data.db);
+    var files = DriveApp.getFilesByName(DB_FILE_NAME);
+    if (files.hasNext()) {
+      files.next().setContent(jsonStr);
+    } else {
+      DriveApp.createFile(DB_FILE_NAME, jsonStr, MimeType.PLAIN_TEXT);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "saved" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  var isExpense = data.type === "expense";
+  var badgeBg = isExpense ? "#ffe4e6" : "#d1fae5";
+  var badgeColor = isExpense ? "#e11d48" : "#059669";
+  var badgeText = isExpense ? "CLUB EXPENSE NOTICE" : "OFFICIAL PAYMENT RECEIPT";
+
+  var htmlBody =
+    '<div style="font-family:Arial,sans-serif;max-width:540px;margin:0 auto;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#ffffff;">' +
+      '<div style="background:#0B1120;color:#ffffff;padding:22px 24px;">' +
+        '<h2 style="margin:0;color:#F59E0B;font-size:20px;">' + (data.clubName || "Royal Strikers Cricket Club") + '</h2>' +
+        '<p style="margin:6px 0 0;font-size:12px;color:#cbd5e1;">' + (data.sourceEmail || "royalstrikers.kakkanad@gmail.com") + '</p>' +
+      '</div>' +
+      '<div style="padding:24px;color:#0f172a;font-size:14px;">' +
+        '<span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:bold;background:' + badgeBg + ';color:' + badgeColor + ';margin-bottom:16px;">' + badgeText + '</span>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
+          '<tr><td style="padding:8px 0;color:#64748b;">Receipt ID</td><td style="padding:8px 0;font-weight:bold;text-align:right;">' + (data.receiptId || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Date</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.date || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Category</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.category || "-") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Member</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.memberName || "Club General") + '</td></tr>' +
+          '<tr><td style="padding:8px 0;color:#64748b;border-top:1px solid #f1f5f9;">Payment Mode</td><td style="padding:8px 0;font-weight:bold;text-align:right;border-top:1px solid #f1f5f9;">' + (data.paymentMode || "-") + '</td></tr>' +
+          '<tr><td style="padding:10px 0;color:#0f172a;font-weight:bold;border-top:2px solid #e2e8f0;">Amount</td><td style="padding:10px 0;font-weight:bold;font-size:16px;text-align:right;color:' + badgeColor + ';border-top:2px solid #e2e8f0;">' + (data.amount || "-") + '</td></tr>' +
+        '</table>' +
+        (data.notes ? '<p style="margin-top:14px;padding:10px;background:#f8fafc;border-radius:8px;font-size:12px;color:#475569;"><strong>Notes:</strong> ' + data.notes + '</p>' : '') +
+        '<p style="margin-top:20px;font-size:11px;color:#94a3b8;text-align:center;">Automated receipt sent by ' + (data.clubName || "Royal Strikers Cricket Club") + ' Fund Portal</p>' +
+      '</div>' +
+    '</div>';
+
+  MailApp.sendEmail({
+    to: data.to,
+    subject: data.subject,
+    htmlBody: htmlBody,
+    name: data.clubName || "Royal Strikers Cricket Club"
+  });
+
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Combined Google Apps Script code copied!');
+    }
+
+    async function saveGasWebhook() {
+      if (!isAdmin()) return;
+      const url = document.getElementById('set-gas-url').value.trim();
+      db.settings.gasWebhookUrl = url;
+      if (url) localStorage.setItem(CLOUD_URL_KEY, url);
+      else localStorage.removeItem(CLOUD_URL_KEY);
+      saveDB(false);
+      if (url) {
+        await pushToCloud(true);
+      } else {
+        showToast('Apps Script URL cleared.', 'info');
+      }
+    }
+
+    // =========================================================================
+    // HELPERS: FORMATTING, TOASTS, MODALS, RBAC
+    // =========================================================================
+    function formatINR(val) {
+      const n = Number(val) || 0;
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function getDisplayCategory(tx) {
+      if (tx.category === 'Other' && tx.customCategory) {
+        return `Other: ${tx.customCategory}`;
+      }
+      return tx.category || 'Uncategorized';
+    }
+
+    function isAdmin() { return currentUser && currentUser.role === 'admin'; }
+    function canEdit() { return currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor'); }
+    function isReadOnly() { return currentUser && currentUser.role === 'readonly'; }
+
+    function getRoleBadgeHTML(role) {
+      if (role === 'admin') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-500/20 text-gold-400 border border-gold-500/40">Admin</span>`;
+      if (role === 'editor') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pitch-500/20 text-pitch-500 border border-pitch-500/40">Read-Write / Editor</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-400 border border-sky-500/40">Read-Only</span>`;
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-navy-900' : 'bg-pitch-600';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-white text-xs sm:text-sm font-semibold ${bg} transition-all duration-300 translate-x-4 opacity-0`;
+      el.textContent = msg;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-x-4', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      closeModal('modal-confirm');
+      if (confirmCallback) {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fn();
+      }
+    });
+
+    // =========================================================================
+    // BRANDING & LOGO UPLOAD
+    // =========================================================================
+    function getShortClubName(fullName) {
+      const cleaned = (fullName || 'Royal Strikers').replace(/\s*cricket\s*club\s*/i, '').trim();
+      return cleaned || 'Royal Strikers';
+    }
+
+    function renderBranding() {
+      const name = db.settings.clubName || 'Royal Strikers Cricket Club';
+      const shortName = getShortClubName(name);
+      const email = db.settings.clubEmail || 'royalstrikers.kakkanad@gmail.com';
+      document.title = `${name} — Fund Management Portal`;
+      document.getElementById('login-club-name').textContent = name;
+      document.getElementById('sidebar-club-name').textContent = shortName;
+      document.getElementById('header-club-name').textContent = name;
+      const dashHeroClubEl = document.getElementById('dash-hero-club-name');
+      if (dashHeroClubEl) dashHeroClubEl.textContent = shortName;
+      const dashBgTextEl = document.getElementById('dash-bg-text');
+      if (dashBgTextEl) dashBgTextEl.textContent = shortName.toUpperCase();
+
       document.getElementById('set-club-name').value = name;
       document.getElementById('set-monthly-fee').value = db.settings.defaultMonthlyFee || 500;
       document.getElementById('set-club-email').value = email;
       document.getElementById('set-gas-url').value = db.settings.gasWebhookUrl || '';
+
       const fbInput = document.getElementById('set-firebase-config');
       const existingFbCfg = getFirebaseConfig();
       if (fbInput && !fbInput.value && existingFbCfg) {
         fbInput.value = JSON.stringify(existingFbCfg, null, 2);
       }
+
       const testEmailEl = document.getElementById('set-gas-test-email');
-<!-- ... existing code ... -->
+      if (testEmailEl && !testEmailEl.value) testEmailEl.value = email;
+      document.getElementById('gas-source-email-label').textContent = email;
+      document.getElementById('sheet-default-fee-display').textContent = `${formatINR(db.settings.defaultMonthlyFee || 500)}/mo`;
+
+      const logoHTML = db.settings.clubLogo
+        ? `<img src="${db.settings.clubLogo}" alt="${name} Logo" class="w-full h-full object-cover" />`
+        : DEFAULT_CREST_SVG;
+
+      const watermarkLogoHTML = db.settings.clubLogo
+        ? `<img src="${db.settings.clubLogo}" alt="${name} Watermark" class="w-full h-full object-contain" />`
+        : DEFAULT_CREST_SVG;
+
+      ['login-logo-container', 'sidebar-logo-container', 'mobile-logo-container', 'settings-logo-preview', 'receipt-logo-box'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = logoHTML;
+      });
+
+      ['dash-bg-logo', 'dash-hero-bg-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = watermarkLogoHTML;
+      });
+
+      const lastBackup = db.settings.lastBackupDate
+        ? new Date(db.settings.lastBackupDate).toLocaleString()
+        : 'Never';
+      document.getElementById('last-backup-label').textContent = `Last Backup: ${lastBackup}`;
+    }
+
+    function handleLogoUpload(event) {
+      if (!isAdmin()) return;
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 200;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = (h * maxDim) / w; w = maxDim; }
+          else if (h > maxDim) { w = (w * maxDim) / h; h = maxDim; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          db.settings.clubLogo = canvas.toDataURL('image/png', 0.85);
+          saveDB();
+          renderBranding();
+          showToast('Club icon updated!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetClubLogo() {
+      if (!isAdmin()) return;
+      db.settings.clubLogo = null;
+      saveDB();
+      renderBranding();
+      showToast('Club icon reset to default crest.', 'info');
+    }
+
+    document.getElementById('branding-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      db.settings.clubName = document.getElementById('set-club-name').value.trim() || 'Royal Strikers Cricket Club';
+      db.settings.defaultMonthlyFee = Math.max(1, Number(document.getElementById('set-monthly-fee').value) || 500);
+      db.settings.clubEmail = document.getElementById('set-club-email').value.trim() || 'royalstrikers.kakkanad@gmail.com';
+      saveDB();
+      renderBranding();
+      renderAll();
+      showToast('Club settings saved!');
+    });
+
+    function openQuickFeeEdit() {
+      if (!isAdmin()) return;
+      switchTab('settings');
+      document.getElementById('set-monthly-fee').focus();
+    }
+
+    // =========================================================================
+    // AUTHENTICATION & STRICT RBAC ENFORCEMENT
+    // =========================================================================
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!db) loadDB();
 
-      // Wait for initial Firebase or Cloud pull before checking credentials (critical for Incognito)
       if (fbInitialSyncPromise) {
         await fbInitialSyncPromise;
       } else if (!isFirebaseActive && getCloudUrl() && !hasPulledFromCloud) {
@@ -526,7 +2179,25 @@
       }
 
       const u = document.getElementById('login-username').value.trim();
-<!-- ... existing code ... -->
+      const p = document.getElementById('login-password').value;
+
+      if (!Array.isArray(db.users) || !db.users.length) {
+        db.users = [{ id: 'u_admin', displayName: 'Club Admin', username: 'admin', password: 'admin123', role: 'admin' }];
+        saveDB(false);
+      }
+
+      const found = db.users.find(x => (x.username || '').toLowerCase() === u.toLowerCase() && x.password === p);
+
+      if (!found) {
+        document.getElementById('login-error').classList.remove('hidden');
+        return;
+      }
+
+      currentUser = found;
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
       applyRolePermissions();
       switchTab('dashboard');
       renderAll();
@@ -535,33 +2206,1536 @@
         pullFromCloud(true);
       }
     });
-<!-- ... existing code ... -->
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      showToast('Signed out successfully.', 'info');
+    }
+
+    function applyRolePermissions() {
+      const admin = isAdmin();
+      const editor = canEdit();
+      const readOnly = isReadOnly();
+
+      document.getElementById('sidebar-user-name').textContent = currentUser.displayName;
+      document.getElementById('sidebar-user-role').innerHTML = getRoleBadgeHTML(currentUser.role);
+      document.getElementById('header-role-badge').innerHTML = getRoleBadgeHTML(currentUser.role);
+      document.getElementById('header-readonly-badge').classList.toggle('hidden', !readOnly);
+
+      const logoOverlay = document.getElementById('sidebar-logo-edit-overlay');
+      if (logoOverlay) logoOverlay.classList.toggle('hidden', !admin);
+
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !admin);
+      });
+      document.querySelectorAll('.editor-only').forEach(el => {
+        el.classList.toggle('hidden', !editor);
+      });
+    }
+
+    // =========================================================================
+    // NAVIGATION TABS
+    // =========================================================================
+    const TAB_TITLES = {
+      dashboard: 'Dashboard',
+      monthly: 'Monthly Contribution Sheet',
+      transactions: 'Transactions Ledger',
+      members: 'Squad & Club Members',
+      users: 'Users & Permissions',
+      settings: 'Settings & Backup'
+    };
+
+    function switchTab(tabId) {
+      if ((tabId === 'users' || tabId === 'settings') && !isAdmin()) {
+        tabId = 'dashboard';
+      }
+
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      document.getElementById('header-page-title').textContent = TAB_TITLES[tabId] || 'Dashboard';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 shadow-sm transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition';
+        if (btn.dataset.tab === 'users' || btn.dataset.tab === 'settings') {
+          btn.classList.add('admin-only');
+          if (!isAdmin()) btn.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-bold text-gold-400'
+          : 'mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400';
+        if (btn.dataset.tab === 'users' || btn.dataset.tab === 'settings') {
+          btn.classList.add('admin-only');
+          if (!isAdmin()) btn.classList.add('hidden');
+        }
+      });
+
+      if (tabId === 'dashboard') setTimeout(renderCharts, 50);
+      if (tabId === 'monthly') renderMonthlySheet();
+      if (tabId === 'transactions') renderTransactions();
+      if (tabId === 'members') renderMembers();
+      if (tabId === 'users') renderUsers();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // MASTER RENDER, DASHBOARD KPIs & CHARTS
+    // =========================================================================
+    function renderAll() {
+      renderBranding();
+      renderDashboard();
+      renderMonthlySheet();
+      populateTxFilters();
+      renderTransactions();
+      renderMembers();
+      if (isAdmin()) renderUsers();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const totalIncome = db.transactions
+        .filter(t => t.type === 'income')
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalExpense = db.transactions
+        .filter(t => t.type === 'expense')
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const balance = totalIncome - totalExpense;
+      const activeCount = db.members.filter(m => m.status === 'Active').length;
+
+      document.getElementById('kpi-balance').textContent = formatINR(balance);
+      document.getElementById('kpi-income').textContent = formatINR(totalIncome);
+      document.getElementById('kpi-expense').textContent = formatINR(totalExpense);
+      document.getElementById('kpi-active-members').textContent = activeCount;
+      document.getElementById('kpi-active-members-sub').textContent = `${db.members.length} total registered member${db.members.length === 1 ? '' : 's'}`;
+
+      const recentList = document.getElementById('recent-tx-list');
+      const recent = db.transactions.slice(0, 6);
+      if (!recent.length) {
+        recentList.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No transactions yet. Add your first income or expense!</div>`;
+      } else {
+        recentList.innerHTML = recent.map(t => {
+          const isInc = t.type === 'income';
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isInc ? 'bg-emerald-50 text-pitch-600' : 'bg-rose-50 text-rose-600'}">
+                  <i data-lucide="${isInc ? 'arrow-down-left' : 'arrow-up-right'}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-navy-950 truncate">${getDisplayCategory(t)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${t.memberName ? t.memberName + ' • ' : ''}${t.date}</div>
+                </div>
+              </div>
+              <div class="text-xs font-extrabold shrink-0 ${isInc ? 'text-pitch-600' : 'text-rose-600'}">
+                ${isInc ? '+' : '-'}${formatINR(t.amount)}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCharts();
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined') return;
+      const monthlyMap = {};
+      db.transactions.forEach(t => {
+        const key = (t.date || '').slice(0, 7) || 'Unknown';
+        if (!monthlyMap[key]) monthlyMap[key] = { income: 0, expense: 0 };
+        if (t.type === 'income') monthlyMap[key].income += Number(t.amount || 0);
+        else monthlyMap[key].expense += Number(t.amount || 0);
+      });
+      const sortedMonths = Object.keys(monthlyMap).sort().slice(-6);
+      const monthLabels = sortedMonths.map(m => {
+        const [y, mo] = m.split('-');
+        const d = new Date(Number(y), Number(mo) - 1, 1);
+        return isNaN(d) ? m : d.toLocaleString('en-IN', { month: 'short', year: '2-digit' });
+      });
+
+      const ctxM = document.getElementById('chart-monthly');
+      if (ctxM) {
+        if (chartMonthly) chartMonthly.destroy();
+        chartMonthly = new Chart(ctxM, {
+          type: 'bar',
+          data: {
+            labels: monthLabels.length ? monthLabels : ['No Data'],
+            datasets: [
+              { label: 'Income', data: sortedMonths.map(m => monthlyMap[m].income), backgroundColor: '#10B981', borderRadius: 6 },
+              { label: 'Expense', data: sortedMonths.map(m => monthlyMap[m].expense), backgroundColor: '#F43F5E', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { font: { family: 'Inter', size: 11 } } } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: { color: 'rgba(15,23,42,0.06)' } }
+            }
+          }
+        });
+      }
+
+      const catMap = {};
+      db.transactions.filter(t => t.type === 'expense').forEach(t => {
+        const label = getDisplayCategory(t);
+        catMap[label] = (catMap[label] || 0) + Number(t.amount || 0);
+      });
+      const catLabels = Object.keys(catMap);
+      const catVals = Object.values(catMap);
+
+      const ctxC = document.getElementById('chart-categories');
+      if (ctxC) {
+        if (chartCategories) chartCategories.destroy();
+        chartCategories = new Chart(ctxC, {
+          type: 'doughnut',
+          data: {
+            labels: catLabels.length ? catLabels : ['No Expenses'],
+            datasets: [{
+              data: catVals.length ? catVals : [1],
+              backgroundColor: catVals.length
+                ? ['#0B1120', '#F59E0B', '#10B981', '#F43F5E', '#3B82F6', '#8B5CF6', '#14B8A6']
+                : ['#CBD5E1'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { family: 'Inter', size: 11 } } } }
+          }
+        });
+      }
+
+      const memTotals = db.members.map(m => ({
+        name: m.name,
+        total: db.transactions.filter(t => t.type === 'income' && t.memberId === m.id).reduce((s, t) => s + Number(t.amount || 0), 0)
+      })).sort((a, b) => b.total - a.total).slice(0, 8);
+
+      const ctxMem = document.getElementById('chart-members');
+      if (ctxMem) {
+        if (chartMembers) chartMembers.destroy();
+        chartMembers = new Chart(ctxMem, {
+          type: 'bar',
+          data: {
+            labels: memTotals.length ? memTotals.map(x => x.name) : ['No Members'],
+            datasets: [{ label: 'Total Paid', data: memTotals.map(x => x.total), backgroundColor: '#F59E0B', borderRadius: 6 }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: 'rgba(15,23,42,0.06)' } },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // MONTHLY CONTRIBUTION SHEET
+    // =========================================================================
+    function getMemberFee(member) {
+      return (member && member.customFee != null && member.customFee !== '')
+        ? Number(member.customFee)
+        : Number(db.settings.defaultMonthlyFee || 500);
+    }
+
+    function getMemberYearStats(member, year, upToMonth = 11) {
+      const fee = getMemberFee(member);
+      let yearPaid = 0;
+      let yearPending = 0;
+      for (let mo = 0; mo <= upToMonth; mo++) {
+        const entry = db.monthlyContributions[`${member.id}_${year}_${mo}`];
+        const paidAmt = entry ? Number(entry.amount || 0) : 0;
+        yearPaid += paidAmt;
+        if (paidAmt < fee) yearPending += (fee - paidAmt);
+      }
+      return { yearPaid, yearPending };
+    }
+
+    function renderMonthlySheet() {
+      const year = Number(document.getElementById('sheet-year').value || 2026);
+      const search = (document.getElementById('sheet-search').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('sheet-status-filter').value;
+      const curYear = new Date().getFullYear();
+      const upToMonth = year < curYear ? 11 : (year === curYear ? new Date().getMonth() : 0);
+
+      const activeMembers = db.members.filter(m => m.status === 'Active');
+      let totalExpected = 0;
+      let totalCollected = 0;
+
+      activeMembers.forEach(m => {
+        const fee = getMemberFee(m);
+        totalExpected += fee * (upToMonth + 1);
+        for (let mo = 0; mo <= upToMonth; mo++) {
+          const entry = db.monthlyContributions[`${m.id}_${year}_${mo}`];
+          if (entry) totalCollected += Number(entry.amount || 0);
+        }
+      });
+
+      const totalPending = Math.max(0, totalExpected - totalCollected);
+      const rate = totalExpected > 0 ? Math.min(100, Math.round((totalCollected / totalExpected) * 100)) : 0;
+
+      document.getElementById('sheet-summary-title').textContent = `${year} Monthly Collection Summary (Jan – ${MONTHS[upToMonth]})`;
+      document.getElementById('sheet-expected').textContent = formatINR(totalExpected);
+      document.getElementById('sheet-collected').textContent = formatINR(totalCollected);
+      document.getElementById('sheet-pending').textContent = formatINR(totalPending);
+      document.getElementById('sheet-collection-rate').textContent = `${rate}% Collected`;
+      document.getElementById('sheet-progress-bar').style.width = `${rate}%`;
+
+      const filtered = activeMembers.filter(m => {
+        if (search && !m.name.toLowerCase().includes(search)) return false;
+        const { yearPending } = getMemberYearStats(m, year, upToMonth);
+        if (statusFilter === 'pending' && yearPending <= 0) return false;
+        if (statusFilter === 'paid' && yearPending > 0) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('monthly-sheet-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="15" class="py-12 text-center text-slate-400">
+              ${activeMembers.length ? 'No members match the current filter.' : 'No active club members yet. Add members in the Club Members tab.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(m => {
+        const fee = getMemberFee(m);
+        const { yearPaid, yearPending } = getMemberYearStats(m, year, upToMonth);
+
+        const cells = MONTHS.map((_, mo) => {
+          const key = `${m.id}_${year}_${mo}`;
+          const entry = db.monthlyContributions[key];
+          const isPaidFull = entry && Number(entry.amount) >= fee;
+          const isPartial = entry && Number(entry.amount) > 0 && Number(entry.amount) < fee;
+          const isFuture = year > curYear || (year === curYear && mo > upToMonth);
+
+          let cls = 'bg-slate-50 text-slate-400 border-slate-200 hover:border-gold-500';
+          let txt = '—';
+          if (isPaidFull) {
+            cls = 'bg-emerald-50 text-pitch-600 border-emerald-200 font-bold';
+            txt = formatINR(entry.amount);
+          } else if (isPartial) {
+            cls = 'bg-amber-50 text-amber-700 border-amber-200 font-bold';
+            txt = formatINR(entry.amount);
+          } else if (!isFuture) {
+            cls = 'bg-rose-50/60 text-rose-500 border-rose-200 font-semibold';
+            txt = 'Due';
+          }
+
+          const clickable = canEdit() ? `onclick="openMonthlyModal('${m.id}', ${year}, ${mo})"` : '';
+          const notifyDot = entry && entry.notified ? `<span title="Receipt Sent" class="block w-1.5 h-1.5 rounded-full bg-pitch-500 mx-auto mt-0.5"></span>` : '';
+
+          return `
+            <td class="p-1.5 text-center">
+              <button type="button" ${clickable} class="w-full min-w-[54px] px-1.5 py-1.5 rounded-lg border text-[11px] transition ${cls} ${canEdit() ? 'cursor-pointer' : 'cursor-default'}">
+                <span>${txt}</span>
+                ${notifyDot}
+              </button>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="sticky-col bg-white py-2.5 px-4 border-r border-slate-200">
+              <div class="font-bold text-navy-950 truncate">${m.name}</div>
+              <div class="text-[10px] text-slate-400">${formatINR(fee)}/mo</div>
+            </td>
+            ${cells}
+            <td class="py-2.5 px-3 text-right font-extrabold text-pitch-600 border-l border-slate-200 whitespace-nowrap">${formatINR(yearPaid)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold ${yearPending > 0 ? 'text-rose-600' : 'text-slate-400'} whitespace-nowrap">${formatINR(yearPending)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openMonthlyModal(memberId, year, month) {
+      if (!canEdit()) return;
+      const member = db.members.find(m => m.id === memberId);
+      if (!member) return;
+
+      const key = `${memberId}_${year}_${month}`;
+      const existing = db.monthlyContributions[key];
+      const fee = getMemberFee(member);
+
+      document.getElementById('mc-member-id').value = memberId;
+      document.getElementById('mc-year').value = year;
+      document.getElementById('mc-month').value = month;
+      document.getElementById('mc-subtitle').textContent = `${member.name} • ${MONTHS[month]} ${year}`;
+      document.getElementById('mc-expected-hint').textContent = `Expected fee: ${formatINR(fee)}`;
+      document.getElementById('mc-amount').value = existing ? existing.amount : fee;
+      document.getElementById('mc-date').value = existing ? existing.date : todayISO();
+      document.getElementById('mc-mode').value = existing ? existing.paymentMode : 'UPI';
+      document.getElementById('mc-notes').value = existing ? (existing.notes || '') : `${MONTHS[month]} ${year} Monthly Contribution`;
+      document.getElementById('mc-notify-toggle').checked = true;
+      document.getElementById('mc-clear-btn').classList.toggle('hidden', !existing);
+
+      document.getElementById('modal-monthly').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('monthly-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+
+      const memberId = document.getElementById('mc-member-id').value;
+      const year = Number(document.getElementById('mc-year').value);
+      const month = Number(document.getElementById('mc-month').value);
+      const amount = Number(document.getElementById('mc-amount').value);
+      const date = document.getElementById('mc-date').value;
+      const paymentMode = document.getElementById('mc-mode').value;
+      const notes = document.getElementById('mc-notes').value.trim();
+      const shouldNotify = document.getElementById('mc-notify-toggle').checked;
+
+      const member = db.members.find(m => m.id === memberId);
+      if (!member) return;
+
+      const key = `${memberId}_${year}_${month}`;
+      const existing = db.monthlyContributions[key];
+      const txId = (existing && existing.txId) ? existing.txId : ('tx_mc_' + Date.now());
+
+      db.monthlyContributions[key] = {
+        memberId,
+        year,
+        month,
+        amount,
+        date,
+        paymentMode,
+        notes,
+        txId,
+        notified: existing ? !!existing.notified : false,
+        notifiedAt: existing ? existing.notifiedAt : null
+      };
+
+      const txObj = {
+        id: txId,
+        type: 'income',
+        amount,
+        date,
+        category: 'Monthly Contribution',
+        customCategory: '',
+        paymentMode,
+        memberId,
+        memberName: member.name,
+        notes: notes || `${MONTHS[month]} ${year} Monthly Contribution`,
+        mcKey: key
+      };
+
+      const txIdx = db.transactions.findIndex(t => t.id === txId);
+      if (txIdx > -1) db.transactions[txIdx] = txObj;
+      else db.transactions.unshift(txObj);
+      db.transactions.sort((a, b) => b.date.localeCompare(a.date));
+
+      saveDB();
+      closeModal('modal-monthly');
+      renderAll();
+      showToast(`Recorded ${MONTHS[month]} ${year} payment for ${member.name}!`);
+
+      if (shouldNotify) {
+        openNotifyForMonthly(key, true);
+      }
+    });
+
+    function clearMonthlyEntry() {
+      if (!canEdit()) return;
+      const memberId = document.getElementById('mc-member-id').value;
+      const year = Number(document.getElementById('mc-year').value);
+      const month = Number(document.getElementById('mc-month').value);
+      const key = `${memberId}_${year}_${month}`;
+      const existing = db.monthlyContributions[key];
+
+      if (existing) {
+        if (existing.txId) {
+          db.transactions = db.transactions.filter(t => t.id !== existing.txId);
+        }
+        delete db.monthlyContributions[key];
+        saveDB();
+        closeModal('modal-monthly');
+        renderAll();
+        showToast('Marked as unpaid & removed synced transaction.', 'info');
+      }
+    }
+
+    // =========================================================================
+    // AUTOMATED EMAIL & RECEIPT NOTIFICATIONS
+    // =========================================================================
+    function goToAutoEmailSetup() {
+      closeModal('modal-notify');
+      if (isAdmin()) {
+        switchTab('settings');
+        setTimeout(() => {
+          const el = document.getElementById('auto-email-setup-card');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      } else {
+        showToast('Please ask your Club Admin to configure the Automated Email Webhook in Settings.', 'info');
+      }
+    }
+
+    function setAutoEmailBanner(status, detailText = '') {
+      const banner = document.getElementById('auto-email-status-banner');
+      if (status === 'sending') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-sky-50 border border-sky-200 text-sky-900 flex items-center gap-2.5';
+        banner.innerHTML = `
+          <i data-lucide="loader-2" class="w-4 h-4 text-sky-600 animate-spin shrink-0"></i>
+          <div>
+            <div class="font-bold">Sending Automated Email...</div>
+            <div class="text-[11px] text-sky-700">${detailText}</div>
+          </div>
+        `;
+      } else if (status === 'sent') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between gap-2';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-pitch-600 shrink-0"></i>
+            <div>
+              <div class="font-bold text-pitch-600">Automated Email Sent</div>
+              <div class="text-[11px] text-emerald-800">${detailText}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pitch-600 text-white shrink-0">Sent</span>
+        `;
+      } else if (status === 'not_configured') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-amber-50 border border-amber-300 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-gold-600 shrink-0"></i>
+            <div>
+              <div class="font-bold">Automated Email not connected yet</div>
+              <div class="text-[11px] text-amber-800">Connect your free Gmail Apps Script webhook to send emails automatically.</div>
+            </div>
+          </div>
+          <button type="button" onclick="goToAutoEmailSetup()" class="px-3 py-1.5 rounded-lg bg-navy-950 hover:bg-navy-800 text-white text-[11px] font-bold shrink-0 transition">
+            Setup Auto-Email Now
+          </button>
+        `;
+      } else if (status === 'no_email') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-slate-100 border border-slate-200 text-slate-700 flex items-center gap-2';
+        banner.innerHTML = `
+          <i data-lucide="info" class="w-4 h-4 text-slate-500 shrink-0"></i>
+          <span>No email address on file for this recipient. You can still share via WhatsApp or Print/PDF.</span>
+        `;
+      } else if (status === 'ready') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-emerald-50/70 border border-emerald-200 text-emerald-950 flex items-center justify-between gap-2';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i data-lucide="mail-check" class="w-4 h-4 text-pitch-600 shrink-0"></i>
+            <span>Automated Gmail is ready to send this receipt.</span>
+          </div>
+          <button type="button" onclick="sendAutomatedGmail()" class="px-3 py-1.5 rounded-lg bg-pitch-600 hover:bg-pitch-500 text-white text-[11px] font-bold shrink-0 transition">
+            Send Automated Email
+          </button>
+        `;
+      } else if (status === 'error') {
+        banner.className = 'rounded-xl p-3.5 text-xs bg-rose-50 border border-rose-200 text-rose-900 flex items-center justify-between gap-2';
+        banner.innerHTML = `
+          <div class="flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+            <span>${detailText || 'Failed to reach Apps Script webhook.'}</span>
+          </div>
+          <button type="button" onclick="sendAutomatedGmail()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold shrink-0">Retry</button>
+        `;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openReceiptModal({ title, type, receiptId, memberName, category, amount, date, paymentMode, notes, emails, phone, mcKey, autoSend = false }) {
+      const clubName = db.settings.clubName || 'Royal Strikers Cricket Club';
+      const sourceEmail = db.settings.clubEmail || 'royalstrikers.kakkanad@gmail.com';
+      const isExpense = type === 'expense';
+
+      document.getElementById('receipt-club-name').textContent = clubName;
+      document.getElementById('receipt-source-email').textContent = sourceEmail;
+
+      const badge = document.getElementById('receipt-type-badge');
+      badge.textContent = isExpense ? 'Expense Notice' : 'Payment Receipt';
+      badge.className = isExpense
+        ? 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-600'
+        : 'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-pitch-600';
+
+      document.getElementById('receipt-details-grid').innerHTML = `
+        <div><span class="text-slate-400 block text-[10px] uppercase">Receipt ID</span><span class="font-mono font-bold text-navy-950">${receiptId}</span></div>
+        <div><span class="text-slate-400 block text-[10px] uppercase">Date</span><span class="font-bold text-navy-950">${date}</span></div>
+        <div><span class="text-slate-400 block text-[10px] uppercase">Category</span><span class="font-bold text-navy-950">${category}</span></div>
+        <div><span class="text-slate-400 block text-[10px] uppercase">Amount</span><span class="font-extrabold ${isExpense ? 'text-rose-600' : 'text-pitch-600'}">${formatINR(amount)}</span></div>
+        <div><span class="text-slate-400 block text-[10px] uppercase">Member</span><span class="font-bold text-navy-950">${memberName || 'Club General'}</span></div>
+        <div><span class="text-slate-400 block text-[10px] uppercase">Payment Mode</span><span class="font-bold text-navy-950">${paymentMode}</span></div>
+        ${notes ? `<div class="col-span-2 pt-1 border-t border-slate-200"><span class="text-slate-400 block text-[10px] uppercase">Notes</span><span class="text-slate-700">${notes}</span></div>` : ''}
+      `;
+
+      const plainText = [
+        `🏏 ${clubName}`,
+        `${isExpense ? '📢 Club Expense Notification' : '✅ Payment Receipt Confirmed'}`,
+        `────────────────────`,
+        `Receipt ID: ${receiptId}`,
+        `Category: ${category}`,
+        `Amount: ${formatINR(amount)}`,
+        `Date: ${date}`,
+        `Member: ${memberName || 'Club General'}`,
+        `Mode: ${paymentMode}`,
+        notes ? `Notes: ${notes}` : '',
+        `────────────────────`,
+        `Source: ${sourceEmail}`
+      ].filter(Boolean).join('\n');
+
+      const recipientList = emails.filter(Boolean);
+      document.getElementById('notify-recipients-summary').textContent = recipientList.length ? recipientList.join(', ') : 'No email address on file';
+
+      activeNotifyContext = {
+        mcKey,
+        receiptId,
+        type,
+        category,
+        amount: formatINR(amount),
+        date,
+        memberName: memberName || 'Club General',
+        paymentMode,
+        notes: notes || '',
+        emails: recipientList,
+        phone: phone || '',
+        subject: `${clubName} — ${title} (${formatINR(amount)})`,
+        message: plainText
+      };
+
+      document.getElementById('modal-notify').classList.remove('hidden');
+
+      if (!db.settings.gasWebhookUrl) {
+        setAutoEmailBanner('not_configured');
+      } else if (!recipientList.length) {
+        setAutoEmailBanner('no_email');
+      } else if (autoSend) {
+        sendAutomatedGmail();
+      } else {
+        setAutoEmailBanner('ready');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openNotifyForMonthly(mcKey, autoSend = false) {
+      if (!canEdit()) return;
+      const entry = db.monthlyContributions[mcKey];
+      if (!entry) return;
+      const member = db.members.find(m => m.id === entry.memberId);
+      if (!member) return;
+
+      openReceiptModal({
+        title: `Monthly Contribution Receipt (${MONTHS[entry.month]} ${entry.year})`,
+        type: 'income',
+        receiptId: `RS-${entry.year}${String(entry.month + 1).padStart(2, '0')}-${member.id.slice(-4).toUpperCase()}`,
+        memberName: member.name,
+        category: `Monthly Contribution (${MONTHS[entry.month]} ${entry.year})`,
+        amount: entry.amount,
+        date: entry.date,
+        paymentMode: entry.paymentMode,
+        notes: entry.notes,
+        emails: member.email ? [member.email] : [],
+        phone: member.phone || '',
+        mcKey,
+        autoSend
+      });
+    }
+
+    function openNotifyForTransaction(tx, target = 'member', autoSend = false) {
+      if (!canEdit() || !tx) return;
+      let emails = [];
+      let phone = '';
+      if (target === 'all') {
+        emails = db.members.filter(m => m.status === 'Active' && m.email).map(m => m.email);
+      } else if (tx.memberId) {
+        const m = db.members.find(x => x.id === tx.memberId);
+        if (m) {
+          if (m.email) emails.push(m.email);
+          phone = m.phone || '';
+        }
+      }
+
+      openReceiptModal({
+        title: tx.type === 'expense' ? `Expense Notice: ${getDisplayCategory(tx)}` : `Payment Receipt: ${getDisplayCategory(tx)}`,
+        type: tx.type,
+        receiptId: `RS-TX-${String(tx.id).slice(-5).toUpperCase()}`,
+        memberName: tx.memberName || 'Club General',
+        category: getDisplayCategory(tx),
+        amount: tx.amount,
+        date: tx.date,
+        paymentMode: tx.paymentMode,
+        notes: tx.notes,
+        emails,
+        phone,
+        mcKey: tx.mcKey || null,
+        autoSend
+      });
+    }
+
+    function openNotifyForTransactionById(txId) {
+      const tx = db.transactions.find(x => x.id === txId);
+      if (!tx) return;
+      openNotifyForTransaction(tx, tx.memberId ? 'member' : 'all', false);
+    }
+
+    function markMonthlyNotified() {
+      if (activeNotifyContext && activeNotifyContext.mcKey && db.monthlyContributions[activeNotifyContext.mcKey]) {
+        db.monthlyContributions[activeNotifyContext.mcKey].notified = true;
+        db.monthlyContributions[activeNotifyContext.mcKey].notifiedAt = new Date().toISOString();
+        saveDB();
+        renderMonthlySheet();
+      }
+    }
+
+    async function sendAutomatedGmail() {
+      if (!activeNotifyContext) return;
+      if (!db.settings.gasWebhookUrl) {
+        setAutoEmailBanner('not_configured');
+        return;
+      }
+      if (!activeNotifyContext.emails.length) {
+        setAutoEmailBanner('no_email');
+        return;
+      }
+
+      const recipientStr = activeNotifyContext.emails.join(', ');
+      setAutoEmailBanner('sending', `Sending to ${recipientStr}...`);
+
+      const payload = {
+        to: activeNotifyContext.emails.join(','),
+        subject: activeNotifyContext.subject,
+        clubName: db.settings.clubName || 'Royal Strikers Cricket Club',
+        sourceEmail: db.settings.clubEmail || 'royalstrikers.kakkanad@gmail.com',
+        type: activeNotifyContext.type,
+        receiptId: activeNotifyContext.receiptId,
+        category: activeNotifyContext.category,
+        amount: activeNotifyContext.amount,
+        date: activeNotifyContext.date,
+        memberName: activeNotifyContext.memberName,
+        paymentMode: activeNotifyContext.paymentMode,
+        notes: activeNotifyContext.notes
+      };
+
+      try {
+        await fetch(db.settings.gasWebhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        markMonthlyNotified();
+        setAutoEmailBanner('sent', `Delivered to ${recipientStr} at ${ts}`);
+        showToast(`Automated email sent to ${recipientStr} (${ts})!`);
+      } catch (err) {
+        setAutoEmailBanner('error', 'Network error while reaching Apps Script webhook.');
+        showToast('Failed to send automated email. Check Webhook URL.', 'error');
+      }
+    }
+
+    function sendWhatsAppReceipt() {
+      if (!activeNotifyContext) return;
+      const digits = (activeNotifyContext.phone || '').replace(/\D/g, '');
+      const url = `https://wa.me/${digits}?text=${encodeURIComponent(activeNotifyContext.message)}`;
+      window.open(url, '_blank');
+      markMonthlyNotified();
+      showToast('Opened WhatsApp with receipt!');
+    }
+
+    function copyReceiptText() {
+      if (!activeNotifyContext) return;
+      const ta = document.createElement('textarea');
+      ta.value = activeNotifyContext.message;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      markMonthlyNotified();
+      showToast('Receipt text copied to clipboard!');
+    }
+
+    async function testGasWebhook() {
+      if (!isAdmin()) return;
+      const url = document.getElementById('set-gas-url').value.trim();
+      const testTo = (document.getElementById('set-gas-test-email').value || '').trim() || db.settings.clubEmail;
+      if (!url) {
+        showToast('Please paste your Google Apps Script Web App URL first.', 'error');
+        return;
+      }
+      db.settings.gasWebhookUrl = url;
+      saveDB();
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            to: testTo,
+            subject: `${db.settings.clubName} — Automated Email Test`,
+            clubName: db.settings.clubName,
+            sourceEmail: db.settings.clubEmail,
+            type: 'income',
+            receiptId: 'RS-TEST-001',
+            category: 'System Verification',
+            amount: '₹0',
+            date: todayISO(),
+            memberName: 'Club Admin',
+            paymentMode: 'Automated Test',
+            notes: 'Your automated Gmail receipt system is connected and working!'
+          })
+        });
+        showToast(`Test email sent to ${testTo}!`);
+      } catch (e) {
+        showToast('Failed to send test request. Verify webhook URL.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // TRANSACTIONS LEDGER & SEARCHABLE MEMBER PICKER
+    // =========================================================================
+    function populateTxFilters() {
+      const catSel = document.getElementById('tx-filter-category');
+      const curCat = catSel.value;
+      const allCats = [...new Set([...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES])];
+      catSel.innerHTML = `<option value="all">All Categories</option>` + allCats.map(c => `<option value="${c}">${c}</option>`).join('');
+      catSel.value = curCat || 'all';
+
+      const curMemId = document.getElementById('tx-filter-member').value;
+      if (curMemId && curMemId !== 'all') {
+        const found = db.members.find(m => m.id === curMemId);
+        if (!found) {
+          document.getElementById('tx-filter-member').value = 'all';
+          document.getElementById('tx-filter-member-search').value = '';
+          document.getElementById('tx-filter-member-clear').classList.add('hidden');
+        }
+      }
+    }
+
+    function openFilterMemberDropdown() {
+      renderFilterMemberDropdown();
+      document.getElementById('tx-filter-member-dropdown').classList.remove('hidden');
+    }
+
+    function renderFilterMemberDropdown() {
+      const q = (document.getElementById('tx-filter-member-search').value || '').trim().toLowerCase();
+      const dd = document.getElementById('tx-filter-member-dropdown');
+      const matches = db.members.filter(m =>
+        !q || m.name.toLowerCase().includes(q) || (m.role || '').toLowerCase().includes(q)
+      );
+
+      let html = `
+        <button type="button" onclick="selectFilterMember('all')"
+          class="w-full text-left px-3 py-2 hover:bg-slate-100 font-semibold text-slate-600 flex items-center justify-between">
+          <span>All Members</span>
+        </button>
+      `;
+
+      if (!matches.length) {
+        html += `<div class="px-3 py-2 text-slate-400 italic">No matching members</div>`;
+      } else {
+        html += matches.map(m => `
+          <button type="button" onclick="selectFilterMember('${m.id}')"
+            class="w-full text-left px-3 py-2 hover:bg-amber-50 text-navy-950 flex items-center justify-between">
+            <span class="font-semibold truncate">${m.name}</span>
+            <span class="text-[10px] text-slate-400 shrink-0 ml-2">${m.role || ''}</span>
+          </button>
+        `).join('');
+      }
+      dd.innerHTML = html;
+      dd.classList.remove('hidden');
+    }
+
+    function selectFilterMember(memberId) {
+      const id = memberId || 'all';
+      const member = id === 'all' ? null : db.members.find(m => m.id === id);
+      document.getElementById('tx-filter-member').value = id;
+      document.getElementById('tx-filter-member-search').value = member ? member.name : '';
+      document.getElementById('tx-filter-member-clear').classList.toggle('hidden', id === 'all');
+      document.getElementById('tx-filter-member-dropdown').classList.add('hidden');
+      renderTransactions();
+    }
+
+    function openTxMemberDropdown() {
+      renderTxMemberDropdown();
+      document.getElementById('tx-member-dropdown').classList.remove('hidden');
+    }
+
+    function renderTxMemberDropdown() {
+      const q = (document.getElementById('tx-member-search').value || '').trim().toLowerCase();
+      const dd = document.getElementById('tx-member-dropdown');
+      if (!q) {
+        document.getElementById('tx-member').value = '';
+        document.getElementById('tx-member-clear').classList.add('hidden');
+      }
+
+      const matches = db.members.filter(m =>
+        !q || m.name.toLowerCase().includes(q) || (m.phone || '').toLowerCase().includes(q) || (m.email || '').toLowerCase().includes(q)
+      );
+
+      let html = `
+        <button type="button" onclick="selectTxMember('')"
+          class="w-full text-left px-3 py-2 hover:bg-slate-100 text-xs font-semibold text-slate-500">
+          — Club / General —
+        </button>
+      `;
+
+      if (!matches.length) {
+        html += `<div class="px-3 py-2 text-xs text-slate-400 italic">No matching member found</div>`;
+      } else {
+        html += matches.map(m => `
+          <button type="button" onclick="selectTxMember('${m.id}')"
+            class="w-full text-left px-3 py-2 hover:bg-amber-50 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-navy-950 truncate">${m.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${m.role || ''}${m.email ? ' • ' + m.email : ''}</div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold shrink-0 ${m.status === 'Active' ? 'bg-emerald-50 text-pitch-600' : 'bg-slate-100 text-slate-500'}">${m.status}</span>
+          </button>
+        `).join('');
+      }
+      dd.innerHTML = html;
+      dd.classList.remove('hidden');
+    }
+
+    function selectTxMember(memberId, fallbackName = '') {
+      const id = memberId || '';
+      const member = id ? db.members.find(m => m.id === id) : null;
+      document.getElementById('tx-member').value = id;
+      document.getElementById('tx-member-search').value = member ? member.name : (id ? fallbackName : '');
+      document.getElementById('tx-member-clear').classList.toggle('hidden', !id);
+      document.getElementById('tx-member-dropdown').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const txWrap = document.getElementById('tx-member-picker-wrap');
+      if (txWrap && !txWrap.contains(e.target)) {
+        document.getElementById('tx-member-dropdown').classList.add('hidden');
+      }
+      const filterWrap = document.getElementById('tx-filter-member-wrap');
+      if (filterWrap && !filterWrap.contains(e.target)) {
+        document.getElementById('tx-filter-member-dropdown').classList.add('hidden');
+      }
+    });
+
+    function renderTransactions() {
+      const search = (document.getElementById('tx-filter-search').value || '').toLowerCase();
+      const type = document.getElementById('tx-filter-type').value;
+      const cat = document.getElementById('tx-filter-category').value;
+      const mem = document.getElementById('tx-filter-member').value;
+      const mode = document.getElementById('tx-filter-mode').value;
+
+      const filtered = db.transactions.filter(t => {
+        if (type !== 'all' && t.type !== type) return false;
+        if (cat !== 'all' && t.category !== cat) return false;
+        if (mem !== 'all' && t.memberId !== mem) return false;
+        if (mode !== 'all' && t.paymentMode !== mode) return false;
+        if (search) {
+          const hay = `${getDisplayCategory(t)} ${t.notes || ''} ${t.memberName || ''} ${t.paymentMode}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('tx-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center">
+              <div class="text-slate-400 text-xs font-medium mb-2">No transactions recorded yet.</div>
+              ${canEdit() ? `<button onclick="openTransactionModal('income')" class="px-4 py-2 rounded-xl bg-navy-950 text-white text-xs font-bold hover:bg-navy-800 transition">Add First Transaction</button>` : ''}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const isInc = t.type === 'income';
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 whitespace-nowrap text-xs text-slate-500">${t.date}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-navy-950 text-xs sm:text-sm">${getDisplayCategory(t)}</div>
+              ${t.notes ? `<div class="text-xs text-slate-500">${t.notes}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">${t.memberName || '— Club —'}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">${t.paymentMode}</span></td>
+            <td class="py-3 px-4 text-right font-extrabold whitespace-nowrap ${isInc ? 'text-pitch-600' : 'text-rose-600'}">
+              ${isInc ? '+' : '-'}${formatINR(t.amount)}
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              ${canEdit() ? `
+                <button onclick="openNotifyForTransactionById('${t.id}')" class="p-1.5 rounded-lg hover:bg-emerald-50 text-pitch-600" title="Send Receipt / Notification"><i data-lucide="bell" class="w-4 h-4"></i></button>
+                <button onclick="openTransactionModal('${t.type}', '${t.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button onclick="deleteTransaction('${t.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              ` : '<span class="text-[11px] text-slate-400">View Only</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleOtherCategoryInput() {
+      const cat = document.getElementById('tx-category').value;
+      const wrap = document.getElementById('tx-other-category-wrap');
+      const input = document.getElementById('tx-other-category');
+      if (cat === 'Other') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+        input.value = '';
+      }
+    }
+
+    function toggleTxNotifyTarget() {
+      const checked = document.getElementById('tx-notify-check').checked;
+      document.getElementById('tx-notify-target-wrap').classList.toggle('hidden', !checked);
+    }
+
+    function setTxType(type) {
+      document.getElementById('tx-type').value = type;
+      const incBtn = document.getElementById('tx-btn-income');
+      const expBtn = document.getElementById('tx-btn-expense');
+      incBtn.className = type === 'income' ? 'py-2 rounded-lg text-xs font-bold bg-pitch-600 text-white shadow-sm' : 'py-2 rounded-lg text-xs font-bold text-slate-500';
+      expBtn.className = type === 'expense' ? 'py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-xs font-bold text-slate-500';
+      const cats = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      document.getElementById('tx-category').innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      toggleOtherCategoryInput();
+    }
+
+    function openTransactionModal(type = 'income', editId = '') {
+      if (!canEdit()) return;
+
+      document.getElementById('tx-notify-check').checked = true;
+      document.getElementById('tx-notify-target').value = 'member';
+      toggleTxNotifyTarget();
+      document.getElementById('tx-member-dropdown').classList.add('hidden');
+
+      if (editId) {
+        const tx = db.transactions.find(t => t.id === editId);
+        if (!tx) return;
+        document.getElementById('tx-modal-title').textContent = 'Edit Transaction';
+        document.getElementById('tx-id').value = tx.id;
+        setTxType(tx.type);
+        document.getElementById('tx-amount').value = tx.amount;
+        document.getElementById('tx-date').value = tx.date;
+        document.getElementById('tx-category').value = tx.category;
+        toggleOtherCategoryInput();
+        if (tx.category === 'Other') {
+          document.getElementById('tx-other-category').value = tx.customCategory || '';
+        }
+        document.getElementById('tx-mode').value = tx.paymentMode;
+        selectTxMember(tx.memberId || '', tx.memberName || '');
+        document.getElementById('tx-notes').value = tx.notes || '';
+      } else {
+        document.getElementById('tx-modal-title').textContent = type === 'income' ? 'Add Income' : 'Add Club Expense';
+        document.getElementById('tx-id').value = '';
+        setTxType(type);
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-date').value = todayISO();
+        document.getElementById('tx-mode').value = 'UPI';
+        selectTxMember('');
+        document.getElementById('tx-notes').value = '';
+      }
+      document.getElementById('modal-transaction').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('tx-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const id = document.getElementById('tx-id').value;
+      const memberId = document.getElementById('tx-member').value;
+      const member = db.members.find(m => m.id === memberId);
+      const category = document.getElementById('tx-category').value;
+      const customCategory = category === 'Other' ? document.getElementById('tx-other-category').value.trim() : '';
+
+      if (category === 'Other' && !customCategory) {
+        showToast('Please specify the Other category.', 'error');
+        return;
+      }
+
+      const obj = {
+        id: id || ('tx_' + Date.now()),
+        type: document.getElementById('tx-type').value,
+        amount: Number(document.getElementById('tx-amount').value),
+        date: document.getElementById('tx-date').value,
+        category,
+        customCategory,
+        paymentMode: document.getElementById('tx-mode').value,
+        memberId: memberId || '',
+        memberName: member ? member.name : '',
+        notes: document.getElementById('tx-notes').value.trim()
+      };
+
+      if (id) {
+        const idx = db.transactions.findIndex(t => t.id === id);
+        if (idx > -1) db.transactions[idx] = { ...db.transactions[idx], ...obj };
+      } else {
+        db.transactions.unshift(obj);
+      }
+      db.transactions.sort((a, b) => b.date.localeCompare(a.date));
+      saveDB();
+
+      const shouldNotify = document.getElementById('tx-notify-check').checked;
+      const notifyTarget = document.getElementById('tx-notify-target').value;
+
+      closeModal('modal-transaction');
+      renderAll();
+      showToast(id ? 'Transaction updated!' : 'Transaction added!');
+
+      if (shouldNotify) {
+        openNotifyForTransaction(obj, notifyTarget, true);
+      }
+    });
+
+    function deleteTransaction(id) {
+      if (!canEdit()) return;
+      openConfirm('Delete Transaction', 'Permanently delete this transaction from the ledger?', () => {
+        const tx = db.transactions.find(t => t.id === id);
+        if (tx && tx.mcKey && db.monthlyContributions[tx.mcKey]) {
+          delete db.monthlyContributions[tx.mcKey];
+        }
+        db.transactions = db.transactions.filter(t => t.id !== id);
+        saveDB();
+        renderAll();
+        showToast('Transaction deleted.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // CLUB MEMBERS
+    // =========================================================================
+    function renderMembers() {
+      const grid = document.getElementById('members-grid');
+      const searchEl = document.getElementById('members-search');
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+      if (!db.members.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200 space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <div class="text-sm font-bold text-navy-950">No club members added yet</div>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto">Add your Royal Strikers squad members to track their monthly contributions and send payment receipts.</p>
+            ${canEdit() ? `<button onclick="openMemberModal()" class="px-4 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">Add First Club Member</button>` : ''}
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const filteredMembers = db.members.filter(m =>
+        !q ||
+        m.name.toLowerCase().includes(q) ||
+        (m.role || '').toLowerCase().includes(q) ||
+        (m.phone || '').toLowerCase().includes(q) ||
+        (m.email || '').toLowerCase().includes(q)
+      );
+
+      if (!filteredMembers.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200 text-xs text-slate-500">
+            No club members match "<span class="font-bold text-navy-950">${q}</span>".
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filteredMembers.map(m => {
+        const totalContributed = db.transactions.filter(t => t.type === 'income' && t.memberId === m.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-navy-950 text-gold-400 font-extrabold flex items-center justify-center text-sm shrink-0">
+                  ${m.name.slice(0, 2).toUpperCase()}
+                </div>
+                <div class="min-w-0">
+                  <h4 class="font-bold text-navy-950 text-sm truncate">${m.name}</h4>
+                  <p class="text-xs text-slate-500">${m.role} • ${formatINR(getMemberFee(m))}/mo</p>
+                  <p class="text-[11px] text-slate-400 truncate mt-0.5">${m.phone || ''}${m.email ? ' • ' + m.email : ''}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${m.status === 'Active' ? 'bg-emerald-50 text-pitch-600 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+                ${m.status}
+              </span>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Paid</div>
+              <div class="text-base font-extrabold text-pitch-600">${formatINR(totalContributed)}</div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="viewMemberPayments('${m.id}')" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-950 text-xs font-bold transition">
+                View Payments
+              </button>
+              ${canEdit() ? `
+                <button onclick="openMemberModal('${m.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600" title="Edit Member"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button onclick="deleteMember('${m.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600" title="Delete Member"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function viewMemberPayments(memberId) {
+      selectFilterMember(memberId);
+      switchTab('transactions');
+    }
+
+    function openMemberModal(editId = '') {
+      if (!canEdit()) return;
+      if (editId) {
+        const m = db.members.find(x => x.id === editId);
+        if (!m) return;
+        document.getElementById('member-modal-title').textContent = 'Edit Club Member';
+        document.getElementById('mem-id').value = m.id;
+        document.getElementById('mem-name').value = m.name;
+        document.getElementById('mem-phone').value = m.phone || '';
+        document.getElementById('mem-email').value = m.email || '';
+        document.getElementById('mem-role').value = m.role || 'All-Rounder';
+        document.getElementById('mem-status').value = m.status || 'Active';
+        document.getElementById('mem-custom-fee').value = m.customFee != null ? m.customFee : '';
+      } else {
+        document.getElementById('member-modal-title').textContent = 'Add Club Member';
+        document.getElementById('mem-id').value = '';
+        document.getElementById('mem-name').value = '';
+        document.getElementById('mem-phone').value = '';
+        document.getElementById('mem-email').value = '';
+        document.getElementById('mem-role').value = 'All-Rounder';
+        document.getElementById('mem-status').value = 'Active';
+        document.getElementById('mem-custom-fee').value = '';
+      }
+      document.getElementById('modal-member').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('member-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const id = document.getElementById('mem-id').value;
+      const customFeeRaw = document.getElementById('mem-custom-fee').value;
+      const obj = {
+        id: id || ('m_' + Date.now()),
+        name: document.getElementById('mem-name').value.trim(),
+        phone: document.getElementById('mem-phone').value.trim(),
+        email: document.getElementById('mem-email').value.trim(),
+        role: document.getElementById('mem-role').value,
+        status: document.getElementById('mem-status').value,
+        customFee: customFeeRaw !== '' ? Number(customFeeRaw) : null
+      };
+
+      if (id) {
+        const idx = db.members.findIndex(m => m.id === id);
+        if (idx > -1) db.members[idx] = obj;
+      } else {
+        db.members.push(obj);
+      }
+      saveDB();
+      closeModal('modal-member');
+      renderAll();
+      showToast(id ? 'Member updated!' : 'Club member added!');
+    });
+
+    function deleteMember(id) {
+      if (!canEdit()) return;
+      openConfirm('Remove Club Member', 'Remove this member from the squad roster? Past ledger transactions will be preserved.', () => {
+        db.members = db.members.filter(m => m.id !== id);
+        saveDB();
+        renderAll();
+        showToast('Member removed.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // USERS & PERMISSIONS MANAGEMENT (ADMIN ONLY)
+    // =========================================================================
+    const ROLE_DESCRIPTIONS = {
+      admin: 'Full access (Users, Branding, Cloud Sync, Ledger, Monthly Sheet, Backups)',
+      editor: 'Add/Edit/Delete Transactions, Monthly Sheet, Receipts, Squad & CSV Exports',
+      readonly: 'Strict View-Only (Dashboard, Monthly Sheet, Ledger, Members — No Exports)'
+    };
+
+    function renderUsers() {
+      const tbody = document.getElementById('users-tbody');
+      const searchEl = document.getElementById('users-search');
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const filteredUsers = db.users.filter(u =>
+        !q ||
+        (u.displayName || '').toLowerCase().includes(q) ||
+        (u.username || '').toLowerCase().includes(q) ||
+        (u.role || '').toLowerCase().includes(q)
+      );
+
+      if (!filteredUsers.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-xs text-slate-400">No login users match "${q}".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredUsers.map(u => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-4 font-bold text-navy-950">${u.displayName}</td>
+          <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${u.username}</td>
+          <td class="py-3.5 px-4">${getRoleBadgeHTML(u.role)}</td>
+          <td class="py-3.5 px-4 text-xs text-slate-500">${ROLE_DESCRIPTIONS[u.role] || ''}</td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <button onclick="openUserModal('${u.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600" title="Edit User"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+            <button onclick="deleteUser('${u.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-600" title="Delete User"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td>
+        </tr>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openUserModal(editId = '') {
+      if (!isAdmin()) return;
+      if (editId) {
+        const u = db.users.find(x => x.id === editId);
+        if (!u) return;
+        document.getElementById('user-modal-title').textContent = 'Edit Portal User';
+        document.getElementById('usr-id').value = u.id;
+        document.getElementById('usr-name').value = u.displayName;
+        document.getElementById('usr-username').value = u.username;
+        document.getElementById('usr-password').value = u.password;
+        document.querySelector(`input[name="usr-role"][value="${u.role}"]`).checked = true;
+      } else {
+        document.getElementById('user-modal-title').textContent = 'Create Login User';
+        document.getElementById('usr-id').value = '';
+        document.getElementById('usr-name').value = '';
+        document.getElementById('usr-username').value = '';
+        document.getElementById('usr-password').value = '';
+        document.querySelector('input[name="usr-role"][value="editor"]').checked = true;
+      }
+      document.getElementById('modal-user').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('user-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const id = document.getElementById('usr-id').value;
+      const username = document.getElementById('usr-username').value.trim();
+      const role = document.querySelector('input[name="usr-role"]:checked').value;
+
+      if (db.users.some(u => u.username === username && u.id !== id)) {
+        showToast('Username already exists. Choose another.', 'error');
+        return;
+      }
+
+      if (id) {
+        const existing = db.users.find(u => u.id === id);
+        const adminCount = db.users.filter(u => u.role === 'admin').length;
+        if (existing && existing.role === 'admin' && role !== 'admin' && adminCount <= 1) {
+          showToast('Cannot change role of the last remaining Admin.', 'error');
+          return;
+        }
+      }
+
+      const obj = {
+        id: id || ('u_' + Date.now()),
+        displayName: document.getElementById('usr-name').value.trim(),
+        username,
+        password: document.getElementById('usr-password').value,
+        role
+      };
+
+      if (id) {
+        const idx = db.users.findIndex(u => u.id === id);
+        if (idx > -1) db.users[idx] = obj;
+        if (currentUser.id === id) { currentUser = obj; applyRolePermissions(); }
+      } else {
+        db.users.push(obj);
+      }
+      saveDB();
+      closeModal('modal-user');
+      renderUsers();
+      showToast(id ? 'User updated!' : 'Login user created!');
+    });
+
+    function deleteUser(id) {
+      if (!isAdmin()) return;
+      const target = db.users.find(u => u.id === id);
+      if (!target) return;
+      const adminCount = db.users.filter(u => u.role === 'admin').length;
+      if (target.role === 'admin' && adminCount <= 1) {
+        showToast('Cannot delete the last remaining Admin account.', 'error');
+        return;
+      }
+      openConfirm('Delete Portal User', `Delete login account "${target.username}"?`, () => {
+        db.users = db.users.filter(u => u.id !== id);
+        saveDB();
+        renderUsers();
+        showToast('User deleted.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // ZERO-COST BACKUP, RESTORE & CSV EXPORTS
+    // =========================================================================
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadFullBackup() {
+      if (!isAdmin()) return;
+      db.settings.lastBackupDate = new Date().toISOString();
+      saveDB();
+      renderBranding();
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      triggerDownload(JSON.stringify(db, null, 2), `royal_strikers_backup_${ts}.json`, 'application/json');
+      showToast('Full JSON backup downloaded!');
+    }
+
+    function handleRestoreJSON(event) {
+      if (!isAdmin()) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.settings || !Array.isArray(parsed.members) || !Array.isArray(parsed.transactions)) {
+            showToast('Invalid Royal Strikers backup file.', 'error');
+            return;
+          }
+          openConfirm('Restore from Backup', `Restore ${parsed.members.length} members and ${parsed.transactions.length} transactions? Current data will be replaced.`, () => {
+            db = parsed;
+            if (!db.settings.clubEmail) db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com';
+            saveDB();
+            renderAll();
+            showToast('Portal restored from JSON backup!');
+          });
+        } catch (err) {
+          showToast('Could not parse JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function exportTransactionsCSV() {
+      if (!canEdit()) return;
+      const headers = ['Date', 'Type', 'Category', 'Member', 'Payment Mode', 'Amount (INR)', 'Notes'];
+      const rows = db.transactions.map(t => [
+        t.date, t.type, `"${getDisplayCategory(t).replace(/"/g, '""')}"`,
+        `"${(t.memberName || 'Club').replace(/"/g, '""')}"`,
+        t.paymentMode, t.amount, `"${(t.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+      triggerDownload([headers.join(','), ...rows].join('\n'), `royal_strikers_transactions_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Transactions CSV exported!');
+    }
+
+    function exportMonthlySheetCSV() {
+      if (!canEdit()) return;
+      const year = Number(document.getElementById('sheet-year').value || 2026);
+      const headers = ['Member Name', 'Role', 'Monthly Fee', ...MONTHS, 'Year Paid', 'Year Pending'];
+      const rows = db.members.filter(m => m.status === 'Active').map(m => {
+        const fee = getMemberFee(m);
+        const { yearPaid, yearPending } = getMemberYearStats(m, year, 11);
+        const mCols = MONTHS.map((_, mo) => {
+          const entry = db.monthlyContributions[`${m.id}_${year}_${mo}`];
+          return entry ? entry.amount : 0;
+        });
+        return [`"${m.name}"`, m.role, fee, ...mCols, yearPaid, yearPending].join(',');
+      });
+      triggerDownload([headers.join(','), ...rows].join('\n'), `royal_strikers_monthly_sheet_${year}.csv`, 'text/csv;charset=utf-8;');
+      showToast(`Monthly Sheet (${year}) CSV exported!`);
+    }
+
+    function exportMembersCSV() {
+      if (!canEdit()) return;
+      const curYear = new Date().getFullYear();
+      const curMonth = new Date().getMonth();
+      const headers = ['Name', 'Phone', 'Email', 'Role', 'Status', 'Monthly Fee', 'Total Contributed', 'Pending Monthly Dues'];
+      const rows = db.members.map(m => {
+        const total = db.transactions.filter(t => t.type === 'income' && t.memberId === m.id).reduce((s, t) => s + Number(t.amount || 0), 0);
+        const pending = m.status === 'Active' ? getMemberYearStats(m, curYear, curMonth).yearPending : 0;
+        return [`"${m.name}"`, `"${m.phone || ''}"`, `"${m.email || ''}"`, m.role, m.status, getMemberFee(m), total, pending].join(',');
+      });
+      triggerDownload([headers.join(','), ...rows].join('\n'), `royal_strikers_members_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('Members Summary CSV exported!');
+    }
+
+    function confirmResetClubData() {
+      if (!isAdmin()) return;
+      openConfirm('Reset All Club Data', 'This will permanently erase all club members, monthly contributions, and transactions. Your login users and club settings will be preserved.', () => {
+        db.members = [];
+        db.monthlyContributions = {};
+        db.transactions = [];
+        saveDB();
+        renderAll();
+        showToast('All club data reset.', 'info');
+      });
+    }
+
     // =========================================================================
     // BOOTSTRAP
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      loadDB();
-      renderBranding();
-      lucide.createIcons();
+      try {
+        loadDB();
+        renderBranding();
+        if (window.lucide) lucide.createIcons();
 
-      if (getFirebaseConfig()) {
-        fbInitialSyncPromise = initFirebaseCloud(false).finally(() => {
-          fbInitialSyncPromise = null;
-        });
-      } else if (getCloudUrl()) {
-        pullFromCloud(true);
-      } else {
-        updateCloudSyncUI('local', 'Local Only');
+        if (getFirebaseConfig()) {
+          fbInitialSyncPromise = initFirebaseCloud(false).finally(() => {
+            fbInitialSyncPromise = null;
+          });
+        } else if (getCloudUrl()) {
+          pullFromCloud(true);
+        } else {
+          updateCloudSyncUI('local', 'Local Only');
+        }
+        startLiveSyncLoop();
+      } catch (err) {
+        console.error('Bootstrap error:', err);
+        const loginEl = document.getElementById('login-screen');
+        const statusEl = document.getElementById('login-sync-status');
+        if (loginEl) loginEl.classList.remove('hidden');
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-400"></i><span>Startup error: ${err.message || 'Check console'}</span>`;
+          if (window.lucide) lucide.createIcons();
+        }
       }
-      startLiveSyncLoop();
     });
 
-    // Instant live refresh whenever user returns to the browser tab or reconnects to internet
-    document.addEventListener('visibilitychange', () => {
-      if (!isFirebaseActive && !document.hidden && getCloudUrl() && !isAnyModalOpen()) {
-        pullFromCloud(true);
-      }
-    });
     window.addEventListener('online', () => {
       if (isFirebaseActive) initFirebaseCloud(false);
       else if (getCloudUrl()) pullFromCloud(true);
