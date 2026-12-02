@@ -1234,8 +1234,8 @@
     // CONSTANTS & CATEGORIES
     // =========================================================================
     // 1. INSTANT LIVE SYNC (FIREBASE FIRESTORE):
-    // Paste your Firebase config object below before uploading to GitHub so
-    // every laptop, mobile phone & Incognito window syncs instantly (<1s):
+    // Paste your Firebase config inside the backticks (`...`) below before
+    // uploading to GitHub—using backticks prevents any comma/quote syntax errors:
     // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
@@ -1256,7 +1256,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+const analytics = getAnalytics(app);;
 
     // 2. AUTOMATED GMAIL RECEIPTS (GOOGLE APPS SCRIPT WEB APP URL):
     const DEFAULT_CLOUD_URL = '';
@@ -1454,8 +1454,13 @@ const analytics = getAnalytics(app);
           if (envCfg && envCfg.apiKey && envCfg.projectId) return envCfg;
         } catch (e) {}
       }
-      if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
-        return DEFAULT_FIREBASE_CONFIG;
+      if (DEFAULT_FIREBASE_CONFIG) {
+        if (typeof DEFAULT_FIREBASE_CONFIG === 'string') {
+          const parsedDefault = parseFirebaseConfigInput(DEFAULT_FIREBASE_CONFIG);
+          if (parsedDefault && parsedDefault.apiKey && parsedDefault.projectId) return parsedDefault;
+        } else if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+          return DEFAULT_FIREBASE_CONFIG;
+        }
       }
       try {
         const saved = localStorage.getItem(FIREBASE_CONFIG_KEY);
@@ -1712,7 +1717,7 @@ const analytics = getAnalytics(app);
         showToast('Paste and connect your Firebase config first.', 'error');
         return;
       }
-      const snippet = `const DEFAULT_FIREBASE_CONFIG = ${JSON.stringify(cfg, null, 2)};`;
+      const snippet = `const DEFAULT_FIREBASE_CONFIG = \`${JSON.stringify(cfg, null, 2)}\`;`;
       const ta = document.createElement('textarea');
       ta.value = snippet;
       document.body.appendChild(ta);
