@@ -734,7 +734,7 @@
                 <div id="github-bake-banner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
                   <div class="text-[11px] text-amber-950 leading-relaxed">
                     <strong>Want Incognito &amp; every new phone to auto-sync forever?</strong><br />
-                    Incognito browsers start with empty local storage. Copy the line below and replace <code>const DEFAULT_CLOUD_URL = '';</code> in your GitHub <code>index.html</code>:
+                    Incognito browsers start with empty local storage. Copy the line below and replace <code>const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbwvRScEXOD06JKqpURYoM-0-Oxdy6p2jKFGanM6zYgCYaHh9_LP1xq_XzLL-aGV8QMCsw/exec';</code> in your GitHub <code>index.html</code>:
                   </div>
                   <button type="button" onclick="copyDefaultCloudUrlLine()" class="w-full py-2 px-3 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
                     <i data-lucide="code-2" class="w-3.5 h-3.5 text-gold-400"></i>
@@ -1199,7 +1199,7 @@
     const DEFAULT_CLOUD_URL = '';
     const CLOUD_URL_KEY = 'royal_strikers_cloud_url';
     const STORAGE_KEY = 'royal_strikers_portal_v3';
-    const LIVE_SYNC_INTERVAL_MS = 15000; // Auto-sync every 15 seconds
+    const LIVE_SYNC_INTERVAL_MS = 4000; // Auto-sync every 15 seconds
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     const INCOME_CATEGORIES = [
@@ -1233,6 +1233,7 @@
     let isCloudBusy = false;
     let hasPulledFromCloud = false;
     let lastCloudDataSignature = '';
+    let pendingPush = false;
 
     function createBlankProductionData() {
       return {
@@ -1405,9 +1406,7 @@
 
     function saveDB(syncCloud = true) {
       try {
-        if (syncCloud && db) {
-          db.lastUpdated = Date.now();
-        }
+        if (syncCloud && db) db.lastUpdated = Date.now();
         if (db && db.settings && db.settings.gasWebhookUrl) {
           localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
         }
@@ -1415,11 +1414,17 @@
       } catch (e) {
         showToast('Storage quota warning: please download a JSON backup.', 'error');
       }
-
       if (syncCloud && getCloudUrl()) {
+        pendingPush = true;
         clearTimeout(cloudPushTimer);
-        cloudPushTimer = setTimeout(() => pushToCloud(false), 350);
+        cloudPushTimer = setTimeout(() => pushToCloud(false), 300);
       }
+    }
+
+    async function cloudGet(url, action) {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}action=${action}&t=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
+      return JSON.parse(await res.text());
     }
 
     async function pullFromCloud(silent = false) {
@@ -1427,90 +1432,83 @@
       const diagBox = document.getElementById('cloud-diagnostic-box');
       if (!url) {
         updateCloudSyncUI('local', 'Local Only');
-        if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-amber-600">Local Only</span> — Paste your Apps Script URL above and click Save &amp; Sync.`;
         if (!silent) showToast('Cloud Sync not connected yet. Add your Apps Script URL in Settings.', 'info');
         return false;
       }
-
       if (isCloudBusy) return false;
       isCloudBusy = true;
       if (!silent) updateCloudSyncUI('syncing', 'Syncing...');
 
       try {
-        const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}action=load_db&t=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow',
-          cache: 'no-store'
-        });
-        const text = await res.text();
-        let parsed;
-        try {
-          parsed = JSON.parse(text);
-        } catch (jsonErr) {
-          updateCloudSyncUI('error', 'Redeploy Script');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Script Error</span> — Redeploy your Apps Script as a <b>New deployment</b> with the latest Combined Code &amp; approve Google Drive access.`;
-          if (!silent) showToast('Apps Script returned an error. Please redeploy with the Combined Code & allow Drive access.', 'error');
-          return false;
+        const localTs = (db && db.lastUpdated) || 0;
+
+        // Cheap check first: skip the full download if nothing changed
+        if (silent && !pendingPush && localTs > 0) {
+          try {
+            const v = await cloudGet(url, 'version');
+            if (typeof v.lastUpdated === 'number' && v.lastUpdated === localTs) {
+              hasPulledFromCloud = true;
+              updateCloudSyncUI('synced', 'Live Sync On');
+              return true;
+            }
+          } catch (e) { /* older script: fall through to full load */ }
         }
 
+        const parsed = await cloudGet(url, 'load_db');
         hasPulledFromCloud = true;
+        const localHasData = db && ((db.members || []).length || (db.transactions || []).length);
 
         if (parsed && parsed.empty) {
           updateCloudSyncUI('synced', 'Live Sync On');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Cloud Connected</span> — Google Drive file is empty. Click <b>Push to Cloud</b> on your main device to upload your data.`;
-          if (!silent) showToast('Cloud connected (Drive is empty — click Push to Cloud from your main device).', 'info');
+          if (localHasData) setTimeout(() => pushToCloud(false), 0);
           return true;
         }
 
         if (parsed && parsed.settings && Array.isArray(parsed.users) && Array.isArray(parsed.members)) {
-          const newSig = JSON.stringify({
-            lu: parsed.lastUpdated || 0,
-            m: parsed.members.length,
-            t: parsed.transactions.length,
-            u: parsed.users.length,
-            mc: Object.keys(parsed.monthlyContributions || {}).length,
-            cn: parsed.settings.clubName
-          });
+          const cloudTs = parsed.lastUpdated || 0;
 
-          const dataChanged = newSig !== lastCloudDataSignature || !silent;
-          lastCloudDataSignature = newSig;
+          // This device has newer / unsent changes: push, never overwrite
+          if (localTs > 0 && (pendingPush || cloudTs < localTs)) {
+            setTimeout(() => pushToCloud(false), 0);
+            return true;
+          }
+          if (localTs > 0 && cloudTs === localTs) {
+            updateCloudSyncUI('synced', 'Live Sync On');
+            return true;
+          }
 
+          // Cloud is newer (or fresh device): adopt it
           db = parsed;
           db.settings.gasWebhookUrl = url;
           localStorage.setItem(CLOUD_URL_KEY, url);
           saveDB(false);
 
-          if (dataChanged && !isAnyModalOpen()) {
+          if (!isAnyModalOpen()) {
             if (currentUser) {
-              const refreshedUser = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
-              if (refreshedUser) {
-                currentUser = refreshedUser;
-                applyRolePermissions();
-              }
+              const refreshed = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
+              if (refreshed) { currentUser = refreshed; applyRolePermissions(); }
               renderAll();
             } else {
               renderBranding();
             }
           }
-
           const summary = `${db.members.length} member(s), ${db.transactions.length} transaction(s)`;
           const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           updateCloudSyncUI('synced', 'Live Sync On');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Live Sync Active</span> — ${summary} synced at ${ts} (auto-refreshes every 15s).`;
+          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Live Sync Active</span> — ${summary} synced at ${ts}.`;
           if (!silent) showToast(`Synced from Cloud (${summary})!`);
           return true;
-        } else {
-          updateCloudSyncUI('error', 'Update Script');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Old Script Detected</span> — Copy the latest Combined Code and deploy a New Version.`;
-          if (!silent) showToast('Please update & redeploy your Apps Script with the latest Combined Code.', 'error');
-          return false;
         }
+
+        updateCloudSyncUI('error', 'Update Script');
+        if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Old Script Detected</span> — Copy the latest script and deploy a New Version.`;
+        if (!silent) showToast('Please update & redeploy your Apps Script.', 'error');
+        return false;
       } catch (err) {
         console.error('Cloud pull error:', err);
         updateCloudSyncUI('error', 'Sync Offline');
-        if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Connection Failed</span> — Check that "Who has access" is set to <b>Anyone</b> in Apps Script.`;
-        if (!silent) showToast('Could not reach Cloud Sync URL. Check internet or Apps Script deployment.', 'error');
+        if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Connection Failed</span> — Check that "Who has access" is <b>Anyone</b> in Apps Script.`;
+        if (!silent) showToast('Could not reach Cloud Sync URL.', 'error');
         return false;
       } finally {
         isCloudBusy = false;
@@ -1533,49 +1531,47 @@
         if (showSuccessToast) showToast('Please paste and save your Google Apps Script URL first.', 'error');
         return;
       }
+      if (isCloudBusy) { setTimeout(() => pushToCloud(showSuccessToast), 500); return; }
 
       isCloudBusy = true;
       updateCloudSyncUI('syncing', 'Saving...');
+      const sentTs = db.lastUpdated || 0;
+      let needPull = false;
+
       try {
         const res = await fetch(url, {
           method: 'POST',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'save_db',
-            db: db
-          })
+          body: JSON.stringify({ action: 'save_db', db: db })
         });
         const text = await res.text();
         let parsed = null;
         try { parsed = JSON.parse(text); } catch (e) {}
 
-        if (parsed && parsed.status === 'saved') {
-          lastCloudDataSignature = JSON.stringify({
-            lu: db.lastUpdated || 0,
-            m: db.members.length,
-            t: db.transactions.length,
-            u: db.users.length,
-            mc: Object.keys(db.monthlyContributions || {}).length,
-            cn: db.settings.clubName
-          });
+        if (parsed && parsed.status === 'stale') {
+          pendingPush = false;
+          needPull = true;
+        } else if (parsed && parsed.status === 'saved') {
+          if ((db.lastUpdated || 0) === sentTs) pendingPush = false;
           const summary = `${db.members.length} member(s), ${db.transactions.length} transaction(s)`;
           updateCloudSyncUI('synced', 'Live Sync On');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Live Sync Active</span> — Saved ${summary} to Google Drive at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-pitch-600">Live Sync Active</span> — Saved ${summary} at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
           if (showSuccessToast) showToast(`Saved ${summary} to Google Drive Cloud!`);
         } else {
           updateCloudSyncUI('error', 'Redeploy Script');
-          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Save Rejected</span> — Redeploy your Apps Script with the Combined Code &amp; approve Google Drive permissions.`;
-          if (showSuccessToast) showToast('Save failed! Please redeploy Apps Script with the latest Combined Code & allow Google Drive access.', 'error');
+          if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Save Rejected</span> — Redeploy your Apps Script &amp; approve Drive permissions.`;
+          if (showSuccessToast) showToast('Save failed! Redeploy Apps Script and allow Drive access.', 'error');
         }
       } catch (err) {
         console.error('Cloud push error:', err);
         updateCloudSyncUI('error', 'Save Failed');
-        if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Save Failed</span> — Verify your Apps Script is deployed as "Anyone" and try again.`;
-        if (showSuccessToast) showToast('Failed to push data to cloud. Check Apps Script deployment.', 'error');
+        if (diagBox) diagBox.innerHTML = `Status: <span class="font-bold text-rose-600">Save Failed</span> — Will retry automatically.`;
+        setTimeout(() => { if (pendingPush) pushToCloud(false); }, 5000);
       } finally {
         isCloudBusy = false;
       }
+      if (needPull) await pullFromCloud(true);
     }
 
     function copyMobileSyncLink() {
@@ -1601,25 +1597,44 @@
 
 function doGet(e) {
   var files = DriveApp.getFilesByName(DB_FILE_NAME);
-  if (files.hasNext()) {
-    var content = files.next().getBlob().getDataAsString();
-    return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);
+  if (!files.hasNext()) {
+    return ContentService.createTextOutput(JSON.stringify({ empty: true }))
+      .setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput(JSON.stringify({ empty: true }))
-    .setMimeType(ContentService.MimeType.JSON);
+  var content = files.next().getBlob().getDataAsString();
+  if (e && e.parameter && e.parameter.action === "version") {
+    var ts = 0;
+    try { ts = JSON.parse(content).lastUpdated || 0; } catch (err) {}
+    return ContentService.createTextOutput(JSON.stringify({ lastUpdated: ts }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
   var data = JSON.parse(e.postData.contents);
 
-  // 1. Multi-Device Cloud Database Save (Google Drive)
+  // 1. Multi-Device Cloud Database Save (Google Drive, newest wins)
   if (data.action === "save_db" && data.db) {
-    var jsonStr = JSON.stringify(data.db);
-    var files = DriveApp.getFilesByName(DB_FILE_NAME);
-    if (files.hasNext()) {
-      files.next().setContent(jsonStr);
-    } else {
-      DriveApp.createFile(DB_FILE_NAME, jsonStr, MimeType.PLAIN_TEXT);
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      var jsonStr = JSON.stringify(data.db);
+      var files = DriveApp.getFilesByName(DB_FILE_NAME);
+      if (files.hasNext()) {
+        var f = files.next();
+        var cur = {};
+        try { cur = JSON.parse(f.getBlob().getDataAsString()); } catch (err) {}
+        if ((cur.lastUpdated || 0) > (data.db.lastUpdated || 0)) {
+          return ContentService.createTextOutput(JSON.stringify({ status: "stale" }))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+        f.setContent(jsonStr);
+      } else {
+        DriveApp.createFile(DB_FILE_NAME, jsonStr, MimeType.PLAIN_TEXT);
+      }
+    } finally {
+      lock.releaseLock();
     }
     return ContentService.createTextOutput(JSON.stringify({ status: "saved" }))
       .setMimeType(ContentService.MimeType.JSON);
