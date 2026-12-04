@@ -263,27 +263,35 @@
         <!-- TAB 1: DASHBOARD                                                -->
         <!-- =============================================================== -->
         <section id="tab-dashboard" class="tab-section relative space-y-6">
+          <!-- High-Visibility Royal Strikers Crest Watermark -->
           <div aria-hidden="true" class="pointer-events-none select-none fixed inset-0 lg:left-64 z-0 flex flex-col items-center justify-center overflow-hidden">
-            <div id="dash-bg-logo" class="w-72 h-72 sm:w-96 sm:h-96 opacity-[0.09] blur-[3px] scale-110 transition-all duration-500 flex items-center justify-center"></div>
-            <div id="dash-bg-text" class="mt-2 text-4xl sm:text-6xl font-black uppercase tracking-[0.2em] text-navy-950/[0.06] blur-[1.5px] text-center px-4">
-              ROYAL STRIKERS
+            <div class="relative flex flex-col items-center justify-center">
+              <div id="dash-bg-glow" class="absolute w-80 h-80 sm:w-[460px] sm:h-[460px] rounded-full bg-gold-500/[0.10] blur-3xl"></div>
+              <div id="dash-bg-logo" class="relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.22] drop-shadow-[0_12px_28px_rgba(11,17,32,0.18)] transition-all duration-500 flex items-center justify-center"></div>
+              <div id="dash-bg-text" class="mt-2 text-3xl sm:text-5xl font-black uppercase tracking-[0.24em] text-navy-950/[0.10] text-center px-4">
+                ROYAL STRIKERS
+              </div>
             </div>
           </div>
 
           <div class="relative z-10 space-y-6">
-            <div class="relative overflow-hidden rounded-2xl bg-navy-950 text-white p-5 sm:p-6 shadow-md border border-slate-800">
-              <div id="dash-hero-bg-logo" aria-hidden="true" class="pointer-events-none select-none absolute -right-8 -top-10 w-56 h-56 sm:w-72 sm:h-72 opacity-20 blur-[4px] flex items-center justify-center"></div>
-              <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/90 to-navy-950/40"></div>
+            <!-- Hero Banner with Clear Club Crest Backdrop -->
+            <div id="dash-hero-banner" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 text-white p-5 sm:p-7 shadow-lg border border-slate-800">
+              <div id="dash-hero-bg-logo" aria-hidden="true" class="pointer-events-none select-none absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 w-44 h-44 sm:w-64 sm:h-64 opacity-40 drop-shadow-[0_10px_25px_rgba(245,158,11,0.25)] flex items-center justify-center"></div>
+              <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/85 to-transparent"></div>
 
               <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-                <div class="space-y-1">
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold uppercase tracking-widest text-gold-400">
-                    <span id="dash-hero-club-name">Royal Strikers</span>
-                    <span>•</span>
-                    <span>Club Dashboard</span>
+                <div class="flex items-center gap-4 min-w-0">
+                  <div id="dash-hero-crest-badge" class="hidden sm:flex w-16 h-16 rounded-2xl bg-navy-800/90 border border-gold-500/40 shadow-lg shadow-gold-500/10 overflow-hidden items-center justify-center shrink-0"></div>
+                  <div class="space-y-1 min-w-0">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold uppercase tracking-widest text-gold-400">
+                      <span id="dash-hero-club-name">Royal Strikers</span>
+                      <span>•</span>
+                      <span id="dash-hero-tagline">Treasury &amp; Analytics</span>
+                    </div>
+                    <h2 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">Club Financial Overview</h2>
+                    <p class="text-xs text-slate-300">Verified balance, month-over-month comparison, collection rate, and squad insights.</p>
                   </div>
-                  <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Club Financial Overview</h2>
-                  <p class="text-xs text-slate-300">Live balance, collections, expenses, and squad insights.</p>
                 </div>
                 <div class="editor-only flex flex-wrap gap-2">
                   <button onclick="openTransactionModal('income')"
@@ -302,7 +310,7 @@
 
             <!-- 4 KPI Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div class="bg-navy-950/95 backdrop-blur-sm text-white rounded-2xl p-5 shadow-md border border-slate-800">
+              <div class="bg-navy-950/90 backdrop-blur-md text-white rounded-2xl p-5 shadow-md border border-slate-800">
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Club Balance</span>
                   <div class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
@@ -310,10 +318,10 @@
                   </div>
                 </div>
                 <div id="kpi-balance" class="text-2xl sm:text-3xl font-extrabold text-white">₹0</div>
-                <p class="text-[11px] text-slate-400 mt-1">Net available treasury</p>
+                <p id="kpi-balance-audit" class="text-[11px] text-emerald-400 mt-1">Net available treasury</p>
               </div>
 
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+              <div class="bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90">
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Collected</span>
                   <div class="w-9 h-9 rounded-xl bg-emerald-50 text-pitch-600 flex items-center justify-center">
@@ -321,10 +329,10 @@
                   </div>
                 </div>
                 <div id="kpi-income" class="text-2xl sm:text-3xl font-extrabold text-pitch-600">₹0</div>
-                <p class="text-[11px] text-slate-400 mt-1">Monthly dues &amp; contributions</p>
+                <p id="kpi-income-mom" class="text-[11px] text-slate-500 mt-1">Monthly dues &amp; contributions</p>
               </div>
 
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+              <div class="bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90">
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Club Spend</span>
                   <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -332,10 +340,10 @@
                   </div>
                 </div>
                 <div id="kpi-expense" class="text-2xl sm:text-3xl font-extrabold text-rose-600">₹0</div>
-                <p class="text-[11px] text-slate-400 mt-1">Grounds, gear &amp; match costs</p>
+                <p id="kpi-expense-mom" class="text-[11px] text-slate-500 mt-1">Grounds, gear &amp; match costs</p>
               </div>
 
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+              <div class="bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90">
                 <div class="flex items-center justify-between mb-3">
                   <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Active Squad Members</span>
                   <div class="w-9 h-9 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center">
@@ -343,36 +351,76 @@
                   </div>
                 </div>
                 <div id="kpi-active-members" class="text-2xl sm:text-3xl font-extrabold text-navy-950">0</div>
-                <p id="kpi-active-members-sub" class="text-[11px] text-slate-400 mt-1">0 total registered members</p>
+                <p id="kpi-active-members-sub" class="text-[11px] text-slate-500 mt-1">0 total registered members</p>
               </div>
             </div>
 
-            <!-- Charts Row 1 -->
+            <!-- Charts Row 1: Multi-Month Comparison Graph + Expense Breakdown -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div class="lg:col-span-2 bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-4">
-                  <h3 class="font-bold text-navy-950 text-sm">Monthly Income vs. Expense</h3>
-                  <span class="text-[11px] text-slate-400">Last 6 active months</span>
+              <div class="lg:col-span-2 bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-bold text-navy-950 text-sm sm:text-base">Monthly Financial Comparison (Income vs. Expense &amp; Net)</h3>
+                    <p class="text-[11px] text-slate-500">Compare monthly collections, expenses, and net treasury growth across months</p>
+                  </div>
+                  <select id="dash-chart-year" onchange="renderCharts()" class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-navy-950 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    <option value="all">Last 12 Months</option>
+                    <option value="2025">Year 2025</option>
+                    <option value="2026" selected>Year 2026</option>
+                    <option value="2027">Year 2027</option>
+                  </select>
                 </div>
-                <div class="relative h-64 w-full">
+
+                <!-- Month-over-Month Comparison Strip -->
+                <div id="mom-comparison-strip" class="grid grid-cols-3 gap-2.5 p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 text-xs"></div>
+
+                <div class="relative h-64 sm:h-72 w-full">
                   <canvas id="chart-monthly"></canvas>
                 </div>
               </div>
 
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-4">
-                  <h3 class="font-bold text-navy-950 text-sm">Expense Breakdown</h3>
-                  <span class="text-[11px] text-slate-400">By category</span>
+              <div class="bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="font-bold text-navy-950 text-sm sm:text-base">Expense Breakdown</h3>
+                    <p class="text-[11px] text-slate-500">Spending share by category</p>
+                  </div>
                 </div>
-                <div class="relative h-64 w-full">
+                <div class="relative h-64 sm:h-72 w-full">
                   <canvas id="chart-categories"></canvas>
                 </div>
               </div>
             </div>
 
-            <!-- Charts Row 2 -->
+            <!-- Charts Row 2: Monthly Dues Collection Progress + Payment Mode Split -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h3 class="font-bold text-navy-950 text-sm sm:text-base">Monthly Dues Collected vs. Pending</h3>
+                    <p class="text-[11px] text-slate-500">Squad monthly fee collection progress across Jan – Dec</p>
+                  </div>
+                  <span id="dash-dues-year-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-pitch-600 border border-emerald-200">2026</span>
+                </div>
+                <div class="relative h-60 w-full">
+                  <canvas id="chart-dues-progress"></canvas>
+                </div>
+              </div>
+
+              <div class="bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90 flex flex-col justify-between">
+                <div class="mb-3">
+                  <h3 class="font-bold text-navy-950 text-sm sm:text-base">Payment Mode Split</h3>
+                  <p class="text-[11px] text-slate-500">UPI vs. Cash vs. Bank Transfer</p>
+                </div>
+                <div class="relative h-60 w-full">
+                  <canvas id="chart-payment-modes"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Row 3: Individual Member Contributions + Recent Transactions -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
+              <div class="bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90">
                 <div class="flex items-center justify-between mb-4">
                   <h3 class="font-bold text-navy-950 text-sm">Individual Member Contributions</h3>
                   <span class="text-[11px] text-slate-400">Top contributors</span>
@@ -382,7 +430,7 @@
                 </div>
               </div>
 
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
+              <div class="bg-white/85 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-slate-200/90 flex flex-col">
                 <div class="flex items-center justify-between mb-4">
                   <h3 class="font-bold text-navy-950 text-sm">Recent Transactions</h3>
                   <button onclick="switchTab('transactions')" class="text-xs font-bold text-gold-600 hover:underline">View All</button>
@@ -567,9 +615,12 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-base sm:text-lg font-extrabold text-navy-950">Squad &amp; Club Members</h2>
-              <p class="text-xs text-slate-500">Club members tracked for monthly dues &amp; match contributions (no login account required).</p>
+              <p class="text-xs text-slate-500">Club members tracked for monthly dues &amp; match contributions. Add individually or import via CSV.</p>
             </div>
             <div class="editor-only flex flex-wrap gap-2">
+              <button onclick="openBulkMemberCSVModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="file-up" class="w-4 h-4"></i> Import CSV
+              </button>
               <button onclick="exportMembersCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-navy-950 text-xs font-bold transition">
                 <i data-lucide="download" class="w-4 h-4"></i> Export CSV
               </button>
@@ -689,11 +740,11 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Club Branding & Logo -->
+            <!-- Club Branding, Logo & Theme Customization -->
             <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
               <div>
-                <h3 class="font-extrabold text-navy-950 text-base">Club Branding &amp; Logo</h3>
-                <p class="text-xs text-slate-500">Customize your club name, icon, default monthly fee, and source email.</p>
+                <h3 class="font-extrabold text-navy-950 text-base">Club Branding, Logo &amp; Theme Customization</h3>
+                <p class="text-xs text-slate-500">Customize club name, tagline, icon, monthly fee, watermark visibility, and color theme.</p>
               </div>
 
               <div class="flex items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
@@ -714,9 +765,15 @@
               </div>
 
               <form id="branding-form" class="space-y-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Cricket Club Name</label>
-                  <input type="text" id="set-club-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Cricket Club Name</label>
+                    <input type="text" id="set-club-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Portal Tagline / Motto</label>
+                    <input type="text" id="set-club-tagline" placeholder="Treasury & Analytics" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                  </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -728,12 +785,126 @@
                     <input type="email" id="set-club-email" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
                   </div>
                 </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Dashboard Banner Theme</label>
+                    <select id="set-theme-preset" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                      <option value="royal">Royal Navy &amp; Gold (Default)</option>
+                      <option value="emerald">Emerald Pitch &amp; Gold</option>
+                      <option value="midnight">Midnight Slate &amp; Amber</option>
+                      <option value="crimson">Champion Maroon &amp; Gold</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Background Watermark Opacity</label>
+                    <select id="set-watermark-strength" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
+                      <option value="subtle">Subtle (14%)</option>
+                      <option value="medium" selected>Balanced &amp; Clear (22%)</option>
+                      <option value="bold">Bold Crest (32%)</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="pt-1">
                   <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold shadow-sm transition">
-                    Save Club Settings
+                    Save Branding &amp; Theme
                   </button>
                 </div>
               </form>
+            </div>
+
+            <!-- Core-Committee Group & Automated Monthly / Annual Financial Reports -->
+            <div id="core-committee-card" class="bg-white rounded-2xl p-6 shadow-sm border border-amber-200 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-navy-950 text-base flex items-center gap-2">
+                    <i data-lucide="award" class="w-4 h-4 text-gold-600"></i>
+                    <span>Core-Committee Group &amp; Monthly Reports</span>
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Add multiple squad members, login users, or emails to the Core-Committee group for automated &amp; manual reports.</p>
+                </div>
+                <span id="core-committee-count-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">0 Members</span>
+              </div>
+
+              <!-- Quick Pick from Squad Members / Portal Users -->
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="core-committee-member-select" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500">
+                  <option value="">— Select Squad Member with Email —</option>
+                </select>
+                <button type="button" onclick="addSelectedMemberToCoreCommittee()" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold shrink-0 transition">
+                  + Add Member
+                </button>
+              </div>
+
+              <!-- Or Add Custom Email ID Directly -->
+              <div class="flex gap-2">
+                <input type="email" id="core-committee-email-input" placeholder="Or type email ID (e.g. captain@gmail.com)..."
+                  onkeydown="if(event.key==='Enter'){event.preventDefault();addCoreCommitteeEmail();}"
+                  class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                <button type="button" onclick="addCoreCommitteeEmail()" class="px-4 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold shrink-0 transition">
+                  + Add Email
+                </button>
+              </div>
+
+              <!-- Core-Committee Recipients List -->
+              <div id="core-committee-list" class="flex flex-wrap gap-2 min-h-[40px] p-2.5 rounded-xl bg-slate-50 border border-slate-200"></div>
+
+              <!-- Auto-Schedule Toggles -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <input type="checkbox" id="set-auto-monthly-report" onchange="saveCoreCommitteePreferences()" checked class="mt-0.5 rounded text-pitch-600 focus:ring-pitch-500 w-4 h-4" />
+                  <div class="text-xs">
+                    <div class="font-bold text-navy-950">Auto Monthly Report</div>
+                    <div class="text-[11px] text-slate-500">Auto-emails previous month report at start of each month</div>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <input type="checkbox" id="set-auto-annual-report" onchange="saveCoreCommitteePreferences()" checked class="mt-0.5 rounded text-gold-600 focus:ring-gold-500 w-4 h-4" />
+                  <div class="text-xs">
+                    <div class="font-bold text-navy-950">Auto Annual Report</div>
+                    <div class="text-[11px] text-slate-500">Auto-emails full year-end financial summary in January</div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Manual Send Buttons (Email + WhatsApp) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                <button type="button" onclick="sendCoreCommitteeReport('monthly', false)" class="py-2.5 px-3 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  <span>Send Monthly</span>
+                </button>
+                <button type="button" onclick="sendCoreCommitteeReport('annual', false)" class="py-2.5 px-3 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="file-bar-chart-2" class="w-3.5 h-3.5 text-gold-400"></i>
+                  <span>Send Annual</span>
+                </button>
+                <button type="button" onclick="shareReportOnWhatsApp('monthly')" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-pitch-600 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  <span>WhatsApp Group</span>
+                </button>
+              </div>
+
+              <div id="core-committee-status-box" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                Report Log: <span class="font-semibold">No Core-Committee reports sent yet.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial Math Audit & Automated Gmail Apps Script -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Financial Audit & Balance Verification -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-navy-950 text-base flex items-center gap-2">
+                    <i data-lucide="calculator" class="w-4 h-4 text-pitch-600"></i>
+                    <span>Financial Audit &amp; Balance Verification</span>
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Cross-checks every rupee across Ledger, Monthly Sheet, and Member totals.</p>
+                </div>
+                <button type="button" onclick="runFullFinancialAudit(true)" class="px-3 py-1.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold shrink-0 transition">
+                  Re-Verify Math
+                </button>
+              </div>
+              <div id="financial-audit-report" class="space-y-2 text-xs"></div>
             </div>
 
             <!-- Automated Email Setup (Free Google Apps Script) -->
@@ -742,22 +913,22 @@
                 <div>
                   <h3 class="font-extrabold text-navy-950 text-base flex items-center gap-2">
                     <i data-lucide="mail-check" class="w-4 h-4 text-pitch-600"></i>
-                    <span>Automated Gmail Receipts (Apps Script)</span>
+                    <span>Automated Gmail Receipts &amp; Reports (Apps Script)</span>
                   </h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Sends automatic HTML receipts from <span id="gas-source-email-label" class="font-semibold text-navy-950">royalstrikers.kakkanad@gmail.com</span>.</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Sends automatic HTML receipts &amp; Core-Committee reports from <span id="gas-source-email-label" class="font-semibold text-navy-950">royalstrikers.kakkanad@gmail.com</span>.</p>
                 </div>
               </div>
 
               <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <li>Sign in to <span class="font-semibold">script.google.com</span> with your club Gmail and open/create your project.</li>
-                <li>Click <span class="font-semibold">Copy Combined Apps Script Code</span> below, paste it into the editor, and click <span class="font-semibold">Save</span>.</li>
+                <li>Click <span class="font-semibold">Copy Combined Apps Script Code</span> below, replace the old code, and click <span class="font-semibold">Save</span>.</li>
                 <li>Click <span class="font-semibold">Deploy → New deployment → Web app</span>. Set Execute as <span class="font-semibold">Me</span> and Who has access to <span class="font-semibold">Anyone</span>.</li>
                 <li>Paste the Web App URL below and click <span class="font-semibold">Save &amp; Sync</span>.</li>
               </ol>
 
               <button type="button" onclick="copyAppsScriptCode()" class="w-full py-2.5 px-4 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
                 <i data-lucide="copy" class="w-4 h-4"></i>
-                <span>Copy Combined Apps Script Code</span>
+                <span>Copy Combined Apps Script Code (Receipts + Core-Committee Reports)</span>
               </button>
 
               <div class="space-y-2.5 pt-1">
@@ -788,7 +959,7 @@
                 </div>
 
                 <div id="cloud-diagnostic-box" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
-                  Apps Script Status: <span class="font-bold text-amber-600">Optional</span> — Used for Automated Gmail receipts.
+                  Apps Script Status: <span class="font-bold text-amber-600">Optional</span> — Used for Automated Gmail receipts &amp; reports.
                 </div>
 
                 <div>
@@ -1147,6 +1318,74 @@
     </div>
   </div>
 
+  <!-- Modal: Bulk Import Club Members from CSV -->
+  <div id="modal-bulk-members" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm flex items-center gap-2">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-gold-400"></i>
+            <span>Bulk Import Squad Members (CSV)</span>
+          </h3>
+          <p class="text-[11px] text-slate-300 mt-0.5">Columns: <span class="text-gold-400 font-semibold">Name*</span>, <span class="text-gold-400 font-semibold">Phone*</span>, Email (optional), Role (optional)</p>
+        </div>
+        <button onclick="closeModal('modal-bulk-members')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs text-slate-600">
+            <span class="font-bold text-navy-950">Need a template?</span> Download the sample CSV with <code>Name,Phone,Email,Role</code> headers.
+          </div>
+          <button type="button" onclick="downloadMemberCSVTemplate()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-navy-950 text-xs font-bold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Sample CSV Template</span>
+          </button>
+        </div>
+
+        <div>
+          <label class="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-gold-500 bg-slate-50/60 hover:bg-amber-50/30 cursor-pointer transition">
+            <i data-lucide="upload-cloud" class="w-7 h-7 text-gold-600"></i>
+            <span id="bulk-csv-filename" class="text-xs font-bold text-navy-950">Click to select your .CSV file</span>
+            <span class="text-[11px] text-slate-500">Name and Phone are mandatory • Email is optional</span>
+            <input type="file" id="bulk-csv-file-input" accept=".csv,text/csv" class="hidden" onchange="handleBulkCSVFileSelect(event)" />
+          </label>
+        </div>
+
+        <div id="bulk-csv-preview-wrap" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="bulk-csv-summary" class="font-bold text-navy-950">0 valid rows ready</span>
+            <span id="bulk-csv-errors" class="text-rose-600 font-semibold"></span>
+          </div>
+          <div class="max-h-52 overflow-y-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+                  <th class="py-2 px-3">Status</th>
+                  <th class="py-2 px-3">Name *</th>
+                  <th class="py-2 px-3">Phone *</th>
+                  <th class="py-2 px-3">Email</th>
+                  <th class="py-2 px-3">Role</th>
+                </tr>
+              </thead>
+              <tbody id="bulk-csv-preview-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-bulk-members')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="button" id="bulk-csv-import-btn" disabled onclick="confirmBulkMemberCSVImport()"
+            class="px-5 py-2.5 rounded-xl bg-pitch-600 disabled:opacity-40 hover:bg-pitch-500 text-white text-xs font-bold transition">
+            Import Valid Members
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Create / Edit Portal Login User (Admin Only) -->
   <div id="modal-user" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
@@ -1282,6 +1521,9 @@
     let chartMonthly = null;
     let chartCategories = null;
     let chartMembers = null;
+    let chartDuesProgress = null;
+    let chartPaymentModes = null;
+    let pendingBulkMembers = [];
     let cloudPushTimer = null;
     let liveSyncTimer = null;
     let isCloudBusy = false;
@@ -1303,8 +1545,17 @@
       return {
         settings: {
           clubName: 'Royal Strikers Cricket Club',
+          clubTagline: 'Treasury & Analytics',
+          themePreset: 'royal',
+          watermarkStrength: 'medium',
           defaultMonthlyFee: 500,
           clubEmail: 'royalstrikers.kakkanad@gmail.com',
+          coreCommitteeEmails: ['royalstrikers.kakkanad@gmail.com'],
+          autoMonthlyReport: true,
+          autoAnnualReport: true,
+          lastMonthlyReportPeriod: '',
+          lastAnnualReportYear: '',
+          lastReportSentLog: '',
           gasWebhookUrl: DEFAULT_CLOUD_URL || '',
           clubLogo: null,
           lastBackupDate: null
@@ -1316,6 +1567,10 @@
         monthlyContributions: {},
         transactions: []
       };
+    }
+
+    function roundMoney(val) {
+      return Math.round((Number(val) || 0) * 100) / 100;
     }
 
     function ensureDefaultAdminCredentials() {
@@ -1367,7 +1622,7 @@
                   memberId: resolvedMemberId,
                   year,
                   month,
-                  amount: Number(tx.amount || 0),
+                  amount: roundMoney(tx.amount),
                   date: tx.date,
                   paymentMode: tx.paymentMode || 'UPI',
                   notes: tx.notes || `${MONTHS[month]} ${year} Monthly Contribution`,
@@ -1385,12 +1640,84 @@
       return changed;
     }
 
+    function normalizeAndReconcileDB() {
+      if (!db) return false;
+      let changed = false;
+
+      if (!db.settings) { db.settings = {}; changed = true; }
+      if (!db.settings.clubEmail) { db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com'; changed = true; }
+      if (!Array.isArray(db.settings.coreCommitteeEmails)) {
+        db.settings.coreCommitteeEmails = Array.isArray(db.settings.adminGroupEmails)
+          ? [...db.settings.adminGroupEmails]
+          : [db.settings.clubEmail];
+        changed = true;
+      }
+      if (typeof db.settings.autoMonthlyReport !== 'boolean') { db.settings.autoMonthlyReport = true; changed = true; }
+      if (typeof db.settings.autoAnnualReport !== 'boolean') { db.settings.autoAnnualReport = true; changed = true; }
+      if (!Array.isArray(db.members)) { db.members = []; changed = true; }
+      if (!Array.isArray(db.transactions)) { db.transactions = []; changed = true; }
+      if (!db.monthlyContributions || typeof db.monthlyContributions !== 'object') { db.monthlyContributions = {}; changed = true; }
+
+      db.transactions.forEach(tx => {
+        const cleanAmt = roundMoney(tx.amount);
+        if (tx.amount !== cleanAmt) {
+          tx.amount = cleanAmt;
+          changed = true;
+        }
+        if (tx.memberId) {
+          const m = db.members.find(x => x.id === tx.memberId);
+          if (m && tx.memberName !== m.name) {
+            tx.memberName = m.name;
+            changed = true;
+          }
+        } else if (tx.memberName) {
+          const m = db.members.find(x => (x.name || '').trim().toLowerCase() === tx.memberName.trim().toLowerCase());
+          if (m) {
+            tx.memberId = m.id;
+            tx.memberName = m.name;
+            changed = true;
+          }
+        }
+      });
+
+      Object.keys(db.monthlyContributions).forEach(key => {
+        const mc = db.monthlyContributions[key];
+        if (!mc) {
+          delete db.monthlyContributions[key];
+          changed = true;
+          return;
+        }
+        const cleanMcAmt = roundMoney(mc.amount);
+        if (mc.amount !== cleanMcAmt) {
+          mc.amount = cleanMcAmt;
+          changed = true;
+        }
+        if (mc.txId) {
+          const linkedTx = db.transactions.find(t => t.id === mc.txId);
+          if (!linkedTx) {
+            delete db.monthlyContributions[key];
+            changed = true;
+          } else if (roundMoney(linkedTx.amount) !== cleanMcAmt) {
+            mc.amount = roundMoney(linkedTx.amount);
+            changed = true;
+          }
+        }
+      });
+
+      if (syncMonthlyContributionsFromTransactions()) {
+        changed = true;
+      }
+
+      return changed;
+    }
+
     function isAnyModalOpen() {
       const modalIds = [
         'modal-monthly',
         'modal-notify',
         'modal-transaction',
         'modal-member',
+        'modal-bulk-members',
         'modal-user',
         'modal-confirm'
       ];
@@ -1546,7 +1873,7 @@
               const localGasUrl = getCloudUrl();
               db = parsed;
               if (!db.settings.gasWebhookUrl && localGasUrl) db.settings.gasWebhookUrl = localGasUrl;
-              const repaired = syncMonthlyContributionsFromTransactions();
+              const repaired = normalizeAndReconcileDB();
               saveDB(repaired);
               if (currentUser) {
                 const refreshed = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
@@ -1588,7 +1915,7 @@
               const localGasUrl = getCloudUrl();
               db = parsed;
               if (!db.settings.gasWebhookUrl && localGasUrl) db.settings.gasWebhookUrl = localGasUrl;
-              syncMonthlyContributionsFromTransactions();
+              normalizeAndReconcileDB();
               saveDB(false);
 
               if (!isAnyModalOpen()) {
@@ -1825,7 +2152,7 @@
             db.settings.gasWebhookUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
           }
           if (db.settings.gasWebhookUrl) localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
-          const repairedMc = syncMonthlyContributionsFromTransactions();
+          const repairedMc = normalizeAndReconcileDB();
           if (!localStorage.getItem(ADMIN_RESET_LOCAL_FLAG)) {
             ensureDefaultAdminCredentials();
             localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
@@ -1908,7 +2235,7 @@
           db = parsed;
           db.settings.gasWebhookUrl = url;
           localStorage.setItem(CLOUD_URL_KEY, url);
-          const repaired = syncMonthlyContributionsFromTransactions();
+          const repaired = normalizeAndReconcileDB();
           saveDB(repaired);
 
           if (!isAnyModalOpen()) {
@@ -2028,6 +2355,17 @@ function doPost(e) {
       .setMimeType(ContentService.MimeType.JSON);
   }
 
+  if (data.action === "send_report" && data.htmlBody) {
+    MailApp.sendEmail({
+      to: data.to,
+      subject: data.subject,
+      htmlBody: data.htmlBody,
+      name: data.clubName || "Royal Strikers Cricket Club"
+    });
+    return ContentService.createTextOutput(JSON.stringify({ status: "report_sent" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   var isExpense = data.type === "expense";
   var badgeBg = isExpense ? "#ffe4e6" : "#d1fae5";
   var badgeColor = isExpense ? "#e11d48" : "#059669";
@@ -2070,7 +2408,7 @@ function doPost(e) {
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('Combined Google Apps Script code copied!');
+      showToast('Combined Google Apps Script code (Receipts + Admin Reports) copied!');
     }
 
     async function saveGasWebhook() {
@@ -2160,8 +2498,24 @@ function doPost(e) {
       return cleaned || 'Royal Strikers';
     }
 
+    const HERO_THEME_CLASSES = {
+      royal: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 text-white p-5 sm:p-7 shadow-lg border border-slate-800',
+      emerald: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-950 to-navy-950 text-white p-5 sm:p-7 shadow-lg border border-emerald-900/60',
+      midnight: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-zinc-900 to-neutral-950 text-white p-5 sm:p-7 shadow-lg border border-zinc-800',
+      crimson: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-950 via-navy-950 to-slate-950 text-white p-5 sm:p-7 shadow-lg border border-rose-900/60'
+    };
+
+    const WATERMARK_OPACITY_CLASSES = {
+      subtle: 'relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.14] drop-shadow-[0_12px_28px_rgba(11,17,32,0.16)] transition-all duration-500 flex items-center justify-center',
+      medium: 'relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.22] drop-shadow-[0_12px_28px_rgba(11,17,32,0.18)] transition-all duration-500 flex items-center justify-center',
+      bold: 'relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.32] drop-shadow-[0_12px_28px_rgba(11,17,32,0.22)] transition-all duration-500 flex items-center justify-center'
+    };
+
     function renderBranding() {
       const name = db.settings.clubName || 'Royal Strikers Cricket Club';
+      const tagline = db.settings.clubTagline || 'Treasury & Analytics';
+      const themePreset = db.settings.themePreset || 'royal';
+      const watermarkStrength = db.settings.watermarkStrength || 'medium';
       const shortName = getShortClubName(name);
       const email = db.settings.clubEmail || 'royalstrikers.kakkanad@gmail.com';
       document.title = `${name} — Fund Management Portal`;
@@ -2170,10 +2524,24 @@ function doPost(e) {
       document.getElementById('header-club-name').textContent = name;
       const dashHeroClubEl = document.getElementById('dash-hero-club-name');
       if (dashHeroClubEl) dashHeroClubEl.textContent = shortName;
+      const dashHeroTagEl = document.getElementById('dash-hero-tagline');
+      if (dashHeroTagEl) dashHeroTagEl.textContent = tagline;
       const dashBgTextEl = document.getElementById('dash-bg-text');
       if (dashBgTextEl) dashBgTextEl.textContent = shortName.toUpperCase();
 
+      const heroBannerEl = document.getElementById('dash-hero-banner');
+      if (heroBannerEl) heroBannerEl.className = HERO_THEME_CLASSES[themePreset] || HERO_THEME_CLASSES.royal;
+
+      const dashBgLogoEl = document.getElementById('dash-bg-logo');
+      if (dashBgLogoEl) dashBgLogoEl.className = WATERMARK_OPACITY_CLASSES[watermarkStrength] || WATERMARK_OPACITY_CLASSES.medium;
+
       document.getElementById('set-club-name').value = name;
+      const tagInput = document.getElementById('set-club-tagline');
+      if (tagInput) tagInput.value = tagline;
+      const themeSel = document.getElementById('set-theme-preset');
+      if (themeSel) themeSel.value = themePreset;
+      const wmSel = document.getElementById('set-watermark-strength');
+      if (wmSel) wmSel.value = watermarkStrength;
       document.getElementById('set-monthly-fee').value = db.settings.defaultMonthlyFee || 500;
       document.getElementById('set-club-email').value = email;
       document.getElementById('set-gas-url').value = db.settings.gasWebhookUrl || '';
@@ -2206,11 +2574,14 @@ function doPost(e) {
         const el = document.getElementById(id);
         if (el) el.innerHTML = watermarkLogoHTML;
       });
+      const heroCrestBadge = document.getElementById('dash-hero-crest-badge');
+      if (heroCrestBadge) heroCrestBadge.innerHTML = logoHTML;
 
       const lastBackup = db.settings.lastBackupDate
         ? new Date(db.settings.lastBackupDate).toLocaleString()
         : 'Never';
       document.getElementById('last-backup-label').textContent = `Last Backup: ${lastBackup}`;
+      renderCoreCommitteeSettings();
     }
 
     function handleLogoUpload(event) {
@@ -2253,12 +2624,15 @@ function doPost(e) {
       e.preventDefault();
       if (!isAdmin()) return;
       db.settings.clubName = document.getElementById('set-club-name').value.trim() || 'Royal Strikers Cricket Club';
+      db.settings.clubTagline = (document.getElementById('set-club-tagline').value || '').trim() || 'Treasury & Analytics';
+      db.settings.themePreset = document.getElementById('set-theme-preset').value || 'royal';
+      db.settings.watermarkStrength = document.getElementById('set-watermark-strength').value || 'medium';
       db.settings.defaultMonthlyFee = Math.max(1, Number(document.getElementById('set-monthly-fee').value) || 500);
       db.settings.clubEmail = document.getElementById('set-club-email').value.trim() || 'royalstrikers.kakkanad@gmail.com';
       saveDB();
       renderBranding();
       renderAll();
-      showToast('Club settings saved!');
+      showToast('Branding & theme settings saved!');
     });
 
     function openQuickFeeEdit() {
@@ -2354,32 +2728,38 @@ function doPost(e) {
       if (!isRestored) {
         showToast(`Welcome, ${currentUser.displayName}!`);
       }
+
+      if (isAdmin()) {
+        setTimeout(() => checkAndSendScheduledCoreCommitteeReports(), 1500);
+      }
     }
 
     function tryRestoreSession() {
+      if (!db || !Array.isArray(db.users)) return false;
       try {
-        const raw = getSessionStore().getItem(SESSION_STORAGE_KEY);
+        const store = getSessionStore();
+        const raw = store.getItem(SESSION_STORAGE_KEY);
         if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.lastActiveAt) {
+
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.lastActiveAt) {
           clearPersistedSession();
           return false;
         }
-        if (Date.now() - parsed.lastActiveAt >= IDLE_TIMEOUT_MS) {
+
+        if (Date.now() - saved.lastActiveAt >= IDLE_TIMEOUT_MS) {
           clearPersistedSession();
           return false;
         }
-        const matchedUser = (db.users || []).find(
-          x => x.id === parsed.userId || (x.username || '').toLowerCase() === (parsed.username || '').toLowerCase()
+
+        const matchedUser = db.users.find(
+          u => u.id === saved.userId || (u.username || '').toLowerCase() === (saved.username || '').toLowerCase()
         );
-        if (!matchedUser) {
-          clearPersistedSession();
-          return false;
-        }
+        if (!matchedUser) return false;
+
         activateAuthenticatedSession(matchedUser, true);
         return true;
       } catch (e) {
-        clearPersistedSession();
         return false;
       }
     }
@@ -2499,65 +2879,385 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // NAVIGATION TABS
+    // CORE-COMMITTEE GROUP & AUTOMATED / MANUAL FINANCIAL REPORTS
     // =========================================================================
-    const TAB_TITLES = {
-      dashboard: 'Dashboard',
-      monthly: 'Monthly Contribution Sheet',
-      transactions: 'Transactions Ledger',
-      members: 'Squad & Club Members',
-      users: 'Users & Permissions',
-      settings: 'Settings & Backup'
-    };
+    function renderCoreCommitteeSettings() {
+      if (!db || !db.settings) return;
+      const list = Array.isArray(db.settings.coreCommitteeEmails) ? db.settings.coreCommitteeEmails : [];
+      const countPill = document.getElementById('core-committee-count-pill');
+      if (countPill) countPill.textContent = `${list.length} Recipient${list.length === 1 ? '' : 's'}`;
 
-    function switchTab(tabId) {
-      if ((tabId === 'users' || tabId === 'settings') && !isAdmin()) {
-        tabId = 'dashboard';
+      const autoMoEl = document.getElementById('set-auto-monthly-report');
+      const autoYrEl = document.getElementById('set-auto-annual-report');
+      if (autoMoEl) autoMoEl.checked = db.settings.autoMonthlyReport !== false;
+      if (autoYrEl) autoYrEl.checked = db.settings.autoAnnualReport !== false;
+
+      const statusBox = document.getElementById('core-committee-status-box');
+      if (statusBox) {
+        statusBox.innerHTML = db.settings.lastReportSentLog
+          ? `Report Log: <span class="font-semibold text-pitch-600">${db.settings.lastReportSentLog}</span>`
+          : `Report Log: <span class="font-semibold">No Core-Committee reports sent yet.</span>`;
       }
 
-      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.remove('hidden');
-      document.getElementById('header-page-title').textContent = TAB_TITLES[tabId] || 'Dashboard';
+      // Populate squad members dropdown with emails not yet in Core-Committee
+      const memberSel = document.getElementById('core-committee-member-select');
+      if (memberSel) {
+        const eligibleMembers = (db.members || []).filter(m => m.email && !list.includes(m.email.trim().toLowerCase()));
+        memberSel.innerHTML = `<option value="">— Select Squad Member with Email (${eligibleMembers.length}) —</option>` +
+          eligibleMembers.map(m => `<option value="${m.email.trim().toLowerCase()}">${m.name} (${m.email})</option>`).join('');
+      }
 
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabId;
-        btn.className = active
-          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 shadow-sm transition'
-          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition';
-        if (btn.dataset.tab === 'users' || btn.dataset.tab === 'settings') {
-          btn.classList.add('admin-only');
-          if (!isAdmin()) btn.classList.add('hidden');
-        }
-      });
+      const container = document.getElementById('core-committee-list');
+      if (!container) return;
+      if (!list.length) {
+        container.innerHTML = `<span class="text-xs text-slate-400 italic">No members or emails in Core-Committee yet. Add above.</span>`;
+        return;
+      }
 
-      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabId;
-        btn.className = active
-          ? 'mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-bold text-gold-400'
-          : 'mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400';
-        if (btn.dataset.tab === 'users' || btn.dataset.tab === 'settings') {
-          btn.classList.add('admin-only');
-          if (!isAdmin()) btn.classList.add('hidden');
-        }
-      });
-
-      if (tabId === 'dashboard') setTimeout(renderCharts, 50);
-      if (tabId === 'monthly') renderMonthlySheet();
-      if (tabId === 'transactions') renderTransactions();
-      if (tabId === 'members') renderMembers();
-      if (tabId === 'users') renderUsers();
+      container.innerHTML = list.map((email, idx) => {
+        const matchedMember = (db.members || []).find(m => (m.email || '').trim().toLowerCase() === email);
+        const label = matchedMember ? `${matchedMember.name} • ${email}` : email;
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-navy-950 shadow-xs">
+            <i data-lucide="award" class="w-3.5 h-3.5 text-gold-600"></i>
+            <span>${label}</span>
+            <button type="button" onclick="removeCoreCommitteeEmail(${idx})" title="Remove from Core-Committee" class="ml-1 text-slate-400 hover:text-rose-600">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </span>
+        `;
+      }).join('');
       if (window.lucide) lucide.createIcons();
     }
 
-    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
+    function addSelectedMemberToCoreCommittee() {
+      if (!isAdmin()) return;
+      const sel = document.getElementById('core-committee-member-select');
+      const email = (sel.value || '').trim().toLowerCase();
+      if (!email) {
+        showToast('Select a squad member with an email address first.', 'info');
+        return;
+      }
+      if (!Array.isArray(db.settings.coreCommitteeEmails)) db.settings.coreCommitteeEmails = [];
+      if (!db.settings.coreCommitteeEmails.includes(email)) {
+        db.settings.coreCommitteeEmails.push(email);
+        saveDB();
+        renderCoreCommitteeSettings();
+        showToast(`Added ${email} to Core-Committee!`);
+      }
+    }
+
+    function addCoreCommitteeEmail() {
+      if (!isAdmin()) return;
+      const input = document.getElementById('core-committee-email-input');
+      const email = (input.value || '').trim().toLowerCase();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Please enter a valid email address.', 'error');
+        return;
+      }
+      if (!Array.isArray(db.settings.coreCommitteeEmails)) db.settings.coreCommitteeEmails = [];
+      if (db.settings.coreCommitteeEmails.includes(email)) {
+        showToast('This email is already in the Core-Committee group.', 'info');
+        return;
+      }
+      db.settings.coreCommitteeEmails.push(email);
+      input.value = '';
+      saveDB();
+      renderCoreCommitteeSettings();
+      showToast(`Added ${email} to Core-Committee!`);
+    }
+
+    function removeCoreCommitteeEmail(index) {
+      if (!isAdmin()) return;
+      if (!Array.isArray(db.settings.coreCommitteeEmails)) return;
+      const removed = db.settings.coreCommitteeEmails.splice(index, 1);
+      saveDB();
+      renderCoreCommitteeSettings();
+      if (removed.length) showToast(`Removed ${removed[0]} from Core-Committee.`, 'info');
+    }
+
+    function saveCoreCommitteePreferences() {
+      if (!isAdmin()) return;
+      db.settings.autoMonthlyReport = document.getElementById('set-auto-monthly-report').checked;
+      db.settings.autoAnnualReport = document.getElementById('set-auto-annual-report').checked;
+      saveDB();
+      showToast('Core-Committee report schedule updated!');
+    }
+
+    function buildFinancialReportData(periodPrefix, periodTitle) {
+      const clubName = db.settings.clubName || 'Royal Strikers Cricket Club';
+      const sourceEmail = db.settings.clubEmail || 'royalstrikers.kakkanad@gmail.com';
+      const periodTxs = db.transactions.filter(t => (t.date || '').startsWith(periodPrefix));
+
+      const periodIncome = roundMoney(periodTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0));
+      const periodExpense = roundMoney(periodTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0));
+      const periodNet = roundMoney(periodIncome - periodExpense);
+
+      const overallIncome = roundMoney(db.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0));
+      const overallExpense = roundMoney(db.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0));
+      const overallBalance = roundMoney(overallIncome - overallExpense);
+
+      const catBreakdown = {};
+      periodTxs.filter(t => t.type === 'expense').forEach(t => {
+        const c = getDisplayCategory(t);
+        catBreakdown[c] = roundMoney((catBreakdown[c] || 0) + Number(t.amount || 0));
+      });
+
+      const catRows = Object.keys(catBreakdown).length
+        ? Object.entries(catBreakdown).map(([cat, amt]) =>
+            `<tr><td style="padding:6px 0;color:#475569;border-top:1px solid #f1f5f9;">${cat}</td><td style="padding:6px 0;font-weight:bold;text-align:right;color:#e11d48;border-top:1px solid #f1f5f9;">${formatINR(amt)}</td></tr>`
+          ).join('')
+        : `<tr><td colspan="2" style="padding:8px 0;color:#94a3b8;font-style:italic;">No expenses recorded in this period.</td></tr>`;
+
+      const memberRows = db.members.filter(m => m.status === 'Active').map(m => {
+        const paidInPeriod = roundMoney(periodTxs.filter(t => t.type === 'income' && t.memberId === m.id).reduce((s, t) => s + Number(t.amount || 0), 0));
+        return `<tr><td style="padding:6px 0;color:#0f172a;border-top:1px solid #f1f5f9;">${m.name}</td><td style="padding:6px 0;font-weight:bold;text-align:right;color:#059669;border-top:1px solid #f1f5f9;">${formatINR(paidInPeriod)}</td></tr>`;
+      }).join('');
+
+      const htmlBody = `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;background:#ffffff;">
+          <div style="background:#0B1120;color:#ffffff;padding:24px;">
+            <div style="font-size:11px;font-weight:bold;letter-spacing:1.5px;color:#F59E0B;text-transform:uppercase;">Core-Committee Financial Report</div>
+            <h2 style="margin:6px 0 0;color:#ffffff;font-size:21px;">${clubName}</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">${periodTitle}</p>
+          </div>
+          <div style="padding:24px;color:#0f172a;font-size:13px;">
+            <table style="width:100%;border-collapse:collapse;background:#f8fafc;border-radius:10px;overflow:hidden;margin-bottom:18px;">
+              <tr>
+                <td style="padding:12px;border-right:1px solid #e2e8f0;">
+                  <div style="font-size:11px;color:#64748b;">Period Collected</div>
+                  <div style="font-size:16px;font-weight:bold;color:#059669;margin-top:2px;">${formatINR(periodIncome)}</div>
+                </td>
+                <td style="padding:12px;border-right:1px solid #e2e8f0;">
+                  <div style="font-size:11px;color:#64748b;">Period Spend</div>
+                  <div style="font-size:16px;font-weight:bold;color:#e11d48;margin-top:2px;">${formatINR(periodExpense)}</div>
+                </td>
+                <td style="padding:12px;">
+                  <div style="font-size:11px;color:#64748b;">Net Period Change</div>
+                  <div style="font-size:16px;font-weight:bold;color:#0B1120;margin-top:2px;">${periodNet >= 0 ? '+' : ''}${formatINR(periodNet)}</div>
+                </td>
+              </tr>
+            </table>
+            <div style="padding:12px 14px;background:#0B1120;color:#ffffff;border-radius:10px;margin-bottom:18px;">
+              <span style="font-size:12px;color:#cbd5e1;">Closing Club Treasury Balance:</span>
+              <strong style="float:right;font-size:15px;color:#FBBF24;">${formatINR(overallBalance)}</strong>
+            </div>
+            <h3 style="font-size:13px;margin:0 0 8px;color:#0B1120;">Expense Breakdown (${periodTitle})</h3>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">${catRows}</table>
+            <h3 style="font-size:13px;margin:0 0 8px;color:#0B1120;">Active Squad Contributions (${periodTitle})</h3>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:18px;">${memberRows || '<tr><td style="color:#94a3b8;">No active members.</td></tr>'}</table>
+            <p style="margin-top:16px;font-size:11px;color:#94a3b8;text-align:center;">
+              Sent to Core-Committee by ${clubName} (${sourceEmail}) • Transactions Audited: ${periodTxs.length}
+            </p>
+          </div>
+        </div>
+      `;
+
+      const whatsappText = [
+        `🏏 *${clubName}*`,
+        `📊 *${periodTitle}*`,
+        `────────────────────`,
+        `✅ Collected: *${formatINR(periodIncome)}*`,
+        `💸 Expenses: *${formatINR(periodExpense)}*`,
+        `📈 Net Change: *${periodNet >= 0 ? '+' : ''}${formatINR(periodNet)}*`,
+        `💰 Closing Club Balance: *${formatINR(overallBalance)}*`,
+        `────────────────────`,
+        `Transactions Audited: ${periodTxs.length}`
+      ].join('\n');
+
+      return { htmlBody, whatsappText };
+    }
+
+    function shareReportOnWhatsApp(reportType = 'monthly') {
+      const now = new Date();
+      const prefix = reportType === 'annual' ? String(now.getFullYear()) : `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const title = reportType === 'annual' ? `Annual Report — ${now.getFullYear()}` : `Monthly Report — ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+      const { whatsappText } = buildFinancialReportData(prefix, title);
+      window.open(`https://wa.me/?text=${encodeURIComponent(whatsappText)}`, '_blank');
+      showToast('Opened WhatsApp with Core-Committee summary!');
+    }
+
+    async function sendCoreCommitteeReport(reportType = 'monthly', isAuto = false, overridePrefix = null, overrideTitle = null) {
+      const recipients = Array.isArray(db.settings.coreCommitteeEmails) ? db.settings.coreCommitteeEmails.filter(Boolean) : [];
+      if (!recipients.length) {
+        if (!isAuto) showToast('Add at least one member or email to the Core-Committee group first.', 'error');
+        return false;
+      }
+      const webhookUrl = getCloudUrl();
+      if (!webhookUrl) {
+        if (!isAuto) showToast('Connect your Google Apps Script Web App URL in Settings to send email reports.', 'error');
+        return false;
+      }
+
+      const now = new Date();
+      let periodPrefix = overridePrefix;
+      let periodTitle = overrideTitle;
+
+      if (!periodPrefix) {
+        if (reportType === 'annual') {
+          const yr = now.getFullYear();
+          periodPrefix = String(yr);
+          periodTitle = `Annual Core-Committee Financial Report — ${yr}`;
+        } else {
+          const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+          periodPrefix = ym;
+          periodTitle = `Monthly Core-Committee Financial Report — ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+        }
+      }
+
+      const { htmlBody } = buildFinancialReportData(periodPrefix, periodTitle);
+      const clubName = db.settings.clubName || 'Royal Strikers Cricket Club';
+
+      try {
+        await fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'send_report',
+            to: recipients.join(','),
+            subject: `${clubName} — ${periodTitle}`,
+            clubName,
+            htmlBody
+          })
+        });
+
+        const logStr = `${periodTitle} sent to ${recipients.length} Core-Committee recipient(s) on ${now.toLocaleString()}`;
+        db.settings.lastReportSentLog = logStr;
+        saveDB();
+        renderCoreCommitteeSettings();
+        if (!isAuto) showToast(`${periodTitle} sent to Core-Committee (${recipients.length} email${recipients.length === 1 ? '' : 's'})!`);
+        return true;
+      } catch (err) {
+        if (!isAuto) showToast('Failed to send Core-Committee report. Check Apps Script URL.', 'error');
+        return false;
+      }
+    }
+
+    async function checkAndSendScheduledCoreCommitteeReports() {
+      if (!isAdmin() || !db || !db.settings) return;
+      const recipients = Array.isArray(db.settings.coreCommitteeEmails) ? db.settings.coreCommitteeEmails.filter(Boolean) : [];
+      if (!recipients.length || !getCloudUrl()) return;
+
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth();
+
+      if (db.settings.autoMonthlyReport !== false) {
+        const prevDate = new Date(curYear, curMonth - 1, 1);
+        const prevYm = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+        const hasPrevData = db.transactions.some(t => (t.date || '').startsWith(prevYm));
+        if (hasPrevData && db.settings.lastMonthlyReportPeriod !== prevYm) {
+          const title = `Monthly Core-Committee Report — ${MONTHS[prevDate.getMonth()]} ${prevDate.getFullYear()}`;
+          const sent = await sendCoreCommitteeReport('monthly', true, prevYm, title);
+          if (sent) {
+            db.settings.lastMonthlyReportPeriod = prevYm;
+            saveDB();
+            showToast(`Auto-sent ${title} to Core-Committee!`);
+          }
+        }
+      }
+
+      if (db.settings.autoAnnualReport !== false) {
+        const prevYear = String(curYear - 1);
+        const hasPrevYearData = db.transactions.some(t => (t.date || '').startsWith(prevYear));
+        if (hasPrevYearData && db.settings.lastAnnualReportYear !== prevYear) {
+          const title = `Annual Core-Committee Audit Report — ${prevYear}`;
+          const sent = await sendCoreCommitteeReport('annual', true, prevYear, title);
+          if (sent) {
+            db.settings.lastAnnualReportYear = prevYear;
+            saveDB();
+            showToast(`Auto-sent ${title} to Core-Committee!`);
+          }
+        }
+      }
+    }
 
     // =========================================================================
-    // MASTER RENDER, DASHBOARD KPIs & CHARTS
+    // MASTER RENDER, DASHBOARD KPIs, AUDIT & ANALYTICAL CHARTS
     // =========================================================================
+    function runFullFinancialAudit(showNotification = false) {
+      const reconciled = normalizeAndReconcileDB();
+      if (reconciled) saveDB();
+
+      const totalIncome = roundMoney(
+        db.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+      const totalExpense = roundMoney(
+        db.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+      const netBalance = roundMoney(totalIncome - totalExpense);
+
+      const mcEntries = Object.values(db.monthlyContributions || {});
+      const mcSheetSum = roundMoney(mcEntries.reduce((s, e) => s + Number(e.amount || 0), 0));
+      const mcLedgerSum = roundMoney(
+        db.transactions
+          .filter(t => t.type === 'income' && t.category === 'Monthly Contribution' && t.memberId)
+          .reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+
+      const memberSum = roundMoney(
+        db.members.reduce((sum, m) => {
+          const mPaid = db.transactions
+            .filter(t => t.type === 'income' && t.memberId === m.id)
+            .reduce((s, t) => s + Number(t.amount || 0), 0);
+          return sum + mPaid;
+        }, 0)
+      );
+
+      const unlinkedIncomeSum = roundMoney(
+        db.transactions
+          .filter(t => t.type === 'income' && (!t.memberId || !db.members.some(m => m.id === t.memberId)))
+          .reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+
+      const sheetMatchesLedger = Math.abs(mcSheetSum - mcLedgerSum) < 0.01;
+      const memberMatchesIncome = Math.abs(roundMoney(memberSum + unlinkedIncomeSum) - totalIncome) < 0.01;
+      const allPassed = sheetMatchesLedger && memberMatchesIncome;
+
+      const auditBadge = document.getElementById('kpi-balance-audit');
+      if (auditBadge) {
+        auditBadge.textContent = allPassed
+          ? `✓ Verified (${db.transactions.length} entries balanced)`
+          : `⚠ Reconciling ledger entries...`;
+      }
+
+      const reportEl = document.getElementById('financial-audit-report');
+      if (reportEl) {
+        reportEl.innerHTML = `
+          <div class="p-3 rounded-xl ${allPassed ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-amber-50 border border-amber-200 text-amber-900'} flex items-center justify-between">
+            <span class="font-bold">${allPassed ? '✓ 100% Math & Ledger Verified' : '⚠ Auto-Reconciled Differences'}</span>
+            <span class="font-mono font-extrabold">${formatINR(netBalance)}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-400 uppercase">Monthly Sheet Total</div>
+              <div class="font-bold text-navy-950">${formatINR(mcSheetSum)}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-400 uppercase">Ledger Monthly Total</div>
+              <div class="font-bold ${sheetMatchesLedger ? 'text-pitch-600' : 'text-rose-600'}">${formatINR(mcLedgerSum)}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-400 uppercase">Members + Club Income</div>
+              <div class="font-bold text-navy-950">${formatINR(roundMoney(memberSum + unlinkedIncomeSum))}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-400 uppercase">Total Income − Expense</div>
+              <div class="font-bold text-navy-950">${formatINR(totalIncome)} − ${formatINR(totalExpense)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (showNotification) {
+        showToast(allPassed ? 'All financial totals verified with 0 mismatch!' : 'Reconciled and synced all totals!');
+      }
+      return allPassed;
+    }
+
     function renderAll() {
+      runFullFinancialAudit(false);
       renderBranding();
       renderDashboard();
       renderMonthlySheet();
@@ -2569,20 +3269,56 @@ function doPost(e) {
     }
 
     function renderDashboard() {
-      const totalIncome = db.transactions
-        .filter(t => t.type === 'income')
-        .reduce((s, t) => s + Number(t.amount || 0), 0);
-      const totalExpense = db.transactions
-        .filter(t => t.type === 'expense')
-        .reduce((s, t) => s + Number(t.amount || 0), 0);
-      const balance = totalIncome - totalExpense;
+      const totalIncome = roundMoney(
+        db.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+      const totalExpense = roundMoney(
+        db.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0)
+      );
+      const balance = roundMoney(totalIncome - totalExpense);
       const activeCount = db.members.filter(m => m.status === 'Active').length;
+
+      const now = new Date();
+      const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const prevYm = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+
+      const curInc = roundMoney(db.transactions.filter(t => t.type === 'income' && (t.date || '').startsWith(curYm)).reduce((s, t) => s + Number(t.amount || 0), 0));
+      const prevInc = roundMoney(db.transactions.filter(t => t.type === 'income' && (t.date || '').startsWith(prevYm)).reduce((s, t) => s + Number(t.amount || 0), 0));
+      const curExp = roundMoney(db.transactions.filter(t => t.type === 'expense' && (t.date || '').startsWith(curYm)).reduce((s, t) => s + Number(t.amount || 0), 0));
+      const prevExp = roundMoney(db.transactions.filter(t => t.type === 'expense' && (t.date || '').startsWith(prevYm)).reduce((s, t) => s + Number(t.amount || 0), 0));
 
       document.getElementById('kpi-balance').textContent = formatINR(balance);
       document.getElementById('kpi-income').textContent = formatINR(totalIncome);
       document.getElementById('kpi-expense').textContent = formatINR(totalExpense);
       document.getElementById('kpi-active-members').textContent = activeCount;
       document.getElementById('kpi-active-members-sub').textContent = `${db.members.length} total registered member${db.members.length === 1 ? '' : 's'}`;
+
+      const incMomEl = document.getElementById('kpi-income-mom');
+      if (incMomEl) incMomEl.textContent = `${MONTHS[now.getMonth()]}: ${formatINR(curInc)} vs ${MONTHS[prevDate.getMonth()]}: ${formatINR(prevInc)}`;
+      const expMomEl = document.getElementById('kpi-expense-mom');
+      if (expMomEl) expMomEl.textContent = `${MONTHS[now.getMonth()]}: ${formatINR(curExp)} vs ${MONTHS[prevDate.getMonth()]}: ${formatINR(prevExp)}`;
+
+      const momStrip = document.getElementById('mom-comparison-strip');
+      if (momStrip) {
+        const incDiff = roundMoney(curInc - prevInc);
+        const expDiff = roundMoney(curExp - prevExp);
+        const curNet = roundMoney(curInc - curExp);
+        momStrip.innerHTML = `
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">${MONTHS[now.getMonth()]} vs ${MONTHS[prevDate.getMonth()]} Income</div>
+            <div class="font-extrabold text-pitch-600 mt-0.5">${formatINR(curInc)} <span class="text-[10px] font-semibold">(${incDiff >= 0 ? '+' : ''}${formatINR(incDiff)})</span></div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">${MONTHS[now.getMonth()]} vs ${MONTHS[prevDate.getMonth()]} Expense</div>
+            <div class="font-extrabold text-rose-600 mt-0.5">${formatINR(curExp)} <span class="text-[10px] font-semibold">(${expDiff >= 0 ? '+' : ''}${formatINR(expDiff)})</span></div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">${MONTHS[now.getMonth()]} Net Savings</div>
+            <div class="font-extrabold ${curNet >= 0 ? 'text-navy-950' : 'text-rose-600'} mt-0.5">${curNet >= 0 ? '+' : ''}${formatINR(curNet)}</div>
+          </div>
+        `;
+      }
 
       const recentList = document.getElementById('recent-tx-list');
       const recent = db.transactions.slice(0, 6);
@@ -2615,19 +3351,48 @@ function doPost(e) {
 
     function renderCharts() {
       if (typeof Chart === 'undefined') return;
+      const yearFilterEl = document.getElementById('dash-chart-year');
+      const selectedYear = yearFilterEl ? yearFilterEl.value : 'all';
+
+      let sortedMonths = [];
+      let monthLabels = [];
       const monthlyMap = {};
-      db.transactions.forEach(t => {
-        const key = (t.date || '').slice(0, 7) || 'Unknown';
-        if (!monthlyMap[key]) monthlyMap[key] = { income: 0, expense: 0 };
-        if (t.type === 'income') monthlyMap[key].income += Number(t.amount || 0);
-        else monthlyMap[key].expense += Number(t.amount || 0);
-      });
-      const sortedMonths = Object.keys(monthlyMap).sort().slice(-6);
-      const monthLabels = sortedMonths.map(m => {
-        const [y, mo] = m.split('-');
-        const d = new Date(Number(y), Number(mo) - 1, 1);
-        return isNaN(d) ? m : d.toLocaleString('en-IN', { month: 'short', year: '2-digit' });
-      });
+
+      if (selectedYear !== 'all') {
+        for (let mo = 0; mo < 12; mo++) {
+          const key = `${selectedYear}-${String(mo + 1).padStart(2, '0')}`;
+          monthlyMap[key] = { income: 0, expense: 0 };
+          sortedMonths.push(key);
+          monthLabels.push(MONTHS[mo]);
+        }
+        db.transactions.forEach(t => {
+          const key = (t.date || '').slice(0, 7);
+          if (monthlyMap[key]) {
+            if (t.type === 'income') monthlyMap[key].income = roundMoney(monthlyMap[key].income + Number(t.amount || 0));
+            else monthlyMap[key].expense = roundMoney(monthlyMap[key].expense + Number(t.amount || 0));
+          }
+        });
+      } else {
+        const now = new Date();
+        for (let i = 11; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          monthlyMap[key] = { income: 0, expense: 0 };
+          sortedMonths.push(key);
+          monthLabels.push(d.toLocaleString('en-IN', { month: 'short', year: '2-digit' }));
+        }
+        db.transactions.forEach(t => {
+          const key = (t.date || '').slice(0, 7);
+          if (monthlyMap[key]) {
+            if (t.type === 'income') monthlyMap[key].income = roundMoney(monthlyMap[key].income + Number(t.amount || 0));
+            else monthlyMap[key].expense = roundMoney(monthlyMap[key].expense + Number(t.amount || 0));
+          }
+        });
+      }
+
+      const incomeSeries = sortedMonths.map(m => monthlyMap[m].income);
+      const expenseSeries = sortedMonths.map(m => monthlyMap[m].expense);
+      const netSeries = sortedMonths.map(m => roundMoney(monthlyMap[m].income - monthlyMap[m].expense));
 
       const ctxM = document.getElementById('chart-monthly');
       if (ctxM) {
@@ -2635,28 +3400,45 @@ function doPost(e) {
         chartMonthly = new Chart(ctxM, {
           type: 'bar',
           data: {
-            labels: monthLabels.length ? monthLabels : ['No Data'],
+            labels: monthLabels,
             datasets: [
-              { label: 'Income', data: sortedMonths.map(m => monthlyMap[m].income), backgroundColor: '#10B981', borderRadius: 6 },
-              { label: 'Expense', data: sortedMonths.map(m => monthlyMap[m].expense), backgroundColor: '#F43F5E', borderRadius: 6 }
+              { label: 'Income', data: incomeSeries, backgroundColor: '#10B981', borderRadius: 5, order: 2 },
+              { label: 'Expense', data: expenseSeries, backgroundColor: '#F43F5E', borderRadius: 5, order: 2 },
+              {
+                type: 'line',
+                label: 'Net Balance Change',
+                data: netSeries,
+                borderColor: '#F59E0B',
+                backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                pointBackgroundColor: '#0B1120',
+                tension: 0.3,
+                order: 1
+              }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { labels: { font: { family: 'Inter', size: 11 } } } },
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { font: { family: 'Inter', size: 11 } } },
+              tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatINR(ctx.parsed.y)}` } }
+            },
             scales: {
               x: { grid: { display: false } },
-              y: { grid: { color: 'rgba(15,23,42,0.06)' } }
+              y: { grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { callback: (v) => '₹' + Number(v).toLocaleString('en-IN') } }
             }
           }
         });
       }
 
+      // 2. Expense Breakdown Doughnut
       const catMap = {};
       db.transactions.filter(t => t.type === 'expense').forEach(t => {
         const label = getDisplayCategory(t);
-        catMap[label] = (catMap[label] || 0) + Number(t.amount || 0);
+        catMap[label] = roundMoney((catMap[label] || 0) + Number(t.amount || 0));
       });
       const catLabels = Object.keys(catMap);
       const catVals = Object.values(catMap);
@@ -2685,9 +3467,83 @@ function doPost(e) {
         });
       }
 
+      // 3. Monthly Dues Collected vs Pending Chart
+      const duesYear = selectedYear !== 'all' ? Number(selectedYear) : new Date().getFullYear();
+      const duesBadge = document.getElementById('dash-dues-year-badge');
+      if (duesBadge) duesBadge.textContent = String(duesYear);
+
+      const activeMembers = db.members.filter(m => m.status === 'Active');
+      const totalMonthlyExpected = roundMoney(activeMembers.reduce((sum, m) => sum + getMemberFee(m), 0));
+      const collectedByMonth = MONTHS.map((_, mo) => {
+        let sum = 0;
+        activeMembers.forEach(m => {
+          const entry = db.monthlyContributions[`${m.id}_${duesYear}_${mo}`];
+          if (entry) sum += Number(entry.amount || 0);
+        });
+        return roundMoney(sum);
+      });
+      const pendingByMonth = collectedByMonth.map(c => roundMoney(Math.max(0, totalMonthlyExpected - c)));
+
+      const ctxDues = document.getElementById('chart-dues-progress');
+      if (ctxDues) {
+        if (chartDuesProgress) chartDuesProgress.destroy();
+        chartDuesProgress = new Chart(ctxDues, {
+          type: 'bar',
+          data: {
+            labels: MONTHS,
+            datasets: [
+              { label: 'Dues Collected', data: collectedByMonth, backgroundColor: '#059669', borderRadius: 4 },
+              { label: 'Pending Dues', data: pendingByMonth, backgroundColor: '#FDE68A', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { font: { family: 'Inter', size: 11 } } } },
+            scales: {
+              x: { stacked: true, grid: { display: false } },
+              y: { stacked: true, grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { callback: (v) => '₹' + Number(v).toLocaleString('en-IN') } }
+            }
+          }
+        });
+      }
+
+      // 4. Payment Mode Split Chart (UPI vs Cash vs Bank Transfer)
+      const modeMap = { UPI: 0, Cash: 0, 'Bank Transfer': 0 };
+      db.transactions.filter(t => t.type === 'income').forEach(t => {
+        const mode = t.paymentMode || 'UPI';
+        modeMap[mode] = roundMoney((modeMap[mode] || 0) + Number(t.amount || 0));
+      });
+      const modeLabels = Object.keys(modeMap);
+      const modeVals = Object.values(modeMap);
+      const hasModeData = modeVals.some(v => v > 0);
+
+      const ctxModes = document.getElementById('chart-payment-modes');
+      if (ctxModes) {
+        if (chartPaymentModes) chartPaymentModes.destroy();
+        chartPaymentModes = new Chart(ctxModes, {
+          type: 'doughnut',
+          data: {
+            labels: hasModeData ? modeLabels : ['No Collections'],
+            datasets: [{
+              data: hasModeData ? modeVals : [1],
+              backgroundColor: hasModeData ? ['#10B981', '#F59E0B', '#3B82F6'] : ['#CBD5E1'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { family: 'Inter', size: 11 } } } }
+          }
+        });
+      }
+
+      // 5. Individual Member Contributions
       const memTotals = db.members.map(m => ({
         name: m.name,
-        total: db.transactions.filter(t => t.type === 'income' && t.memberId === m.id).reduce((s, t) => s + Number(t.amount || 0), 0)
+        total: roundMoney(db.transactions.filter(t => t.type === 'income' && t.memberId === m.id).reduce((s, t) => s + Number(t.amount || 0), 0))
       })).sort((a, b) => b.total - a.total).slice(0, 8);
 
       const ctxMem = document.getElementById('chart-members');
@@ -3768,6 +4624,193 @@ function doPost(e) {
         renderAll();
         showToast('Member removed.', 'info');
       });
+    }
+
+    // =========================================================================
+    // BULK CSV MEMBER IMPORT (Name* & Phone* Mandatory, Email Optional)
+    // =========================================================================
+    function openBulkMemberCSVModal() {
+      if (!canEdit()) return;
+      pendingBulkMembers = [];
+      const fileInput = document.getElementById('bulk-csv-file-input');
+      if (fileInput) fileInput.value = '';
+      document.getElementById('bulk-csv-filename').textContent = 'Click to select your .CSV file';
+      document.getElementById('bulk-csv-preview-wrap').classList.add('hidden');
+      document.getElementById('bulk-csv-import-btn').disabled = true;
+      document.getElementById('modal-bulk-members').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function downloadMemberCSVTemplate() {
+      const sample = [
+        'Name,Phone,Email,Role',
+        'Arjun PR,+91 9876543210,arjun@gmail.com,All-Rounder',
+        'Nishal K,+91 9847012345,nishal@gmail.com,Batsman',
+        'Rahul Menon,+91 9447098765,,Bowler'
+      ].join('\n');
+      triggerDownload(sample, 'royal_strikers_members_template.csv', 'text/csv;charset=utf-8;');
+      showToast('Sample CSV template downloaded!');
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function handleBulkCSVFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('bulk-csv-filename').textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const rawText = (e.target.result || '').replace(/^\uFEFF/, '');
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) {
+          showToast('CSV file is empty.', 'error');
+          return;
+        }
+
+        const firstCols = parseCSVLine(lines[0]).map(c => c.toLowerCase().replace(/[^a-z]/g, ''));
+        let nameIdx = firstCols.findIndex(c => c === 'name' || c === 'fullname' || c === 'membername');
+        let phoneIdx = firstCols.findIndex(c => c === 'phone' || c === 'mobile' || c === 'whatsapp' || c === 'phonenumber');
+        let emailIdx = firstCols.findIndex(c => c === 'email' || c === 'emailid' || c === 'mail');
+        let roleIdx = firstCols.findIndex(c => c === 'role' || c === 'playingrole');
+
+        let startRow = 1;
+        if (nameIdx === -1 && phoneIdx === -1) {
+          // No header row detected -> default positional columns: Name, Phone, Email, Role
+          nameIdx = 0;
+          phoneIdx = 1;
+          emailIdx = 2;
+          roleIdx = 3;
+          startRow = 0;
+        } else {
+          if (nameIdx === -1) nameIdx = 0;
+          if (phoneIdx === -1) phoneIdx = 1;
+          if (emailIdx === -1) emailIdx = 2;
+          if (roleIdx === -1) roleIdx = 3;
+        }
+
+        const existingPhones = new Set(
+          db.members.map(m => (m.phone || '').replace(/\D/g, '')).filter(Boolean)
+        );
+        const existingNames = new Set(
+          db.members.map(m => (m.name || '').trim().toLowerCase()).filter(Boolean)
+        );
+
+        const validRoles = ['Batsman', 'Bowler', 'All-Rounder', 'Wicketkeeper'];
+        pendingBulkMembers = [];
+        const previewRows = [];
+        let invalidCount = 0;
+
+        for (let i = startRow; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          const name = (cols[nameIdx] || '').trim();
+          const phone = (cols[phoneIdx] || '').trim();
+          const email = (cols[emailIdx] || '').trim();
+          const rawRole = (cols[roleIdx] || '').trim();
+          const matchedRole = validRoles.find(r => r.toLowerCase() === rawRole.toLowerCase()) || 'All-Rounder';
+
+          const cleanDigits = phone.replace(/\D/g, '');
+          const isDuplicate = (cleanDigits && existingPhones.has(cleanDigits)) || (name && existingNames.has(name.toLowerCase()));
+
+          if (!name || !phone || cleanDigits.length < 7) {
+            invalidCount++;
+            previewRows.push({
+              valid: false,
+              reason: !name ? 'Missing Name' : 'Missing/Invalid Phone',
+              name: name || '—',
+              phone: phone || '—',
+              email,
+              role: matchedRole
+            });
+          } else if (isDuplicate) {
+            invalidCount++;
+            previewRows.push({
+              valid: false,
+              reason: 'Duplicate',
+              name,
+              phone,
+              email,
+              role: matchedRole
+            });
+          } else {
+            if (cleanDigits) existingPhones.add(cleanDigits);
+            existingNames.add(name.toLowerCase());
+            const memberObj = {
+              id: `m_${Date.now()}_${i}`,
+              name,
+              phone,
+              email,
+              role: matchedRole,
+              status: 'Active',
+              customFee: null
+            };
+            pendingBulkMembers.push(memberObj);
+            previewRows.push({
+              valid: true,
+              reason: 'Ready',
+              name,
+              phone,
+              email,
+              role: matchedRole
+            });
+          }
+        }
+
+        document.getElementById('bulk-csv-summary').textContent = `${pendingBulkMembers.length} valid member(s) ready to import`;
+        document.getElementById('bulk-csv-errors').textContent = invalidCount > 0 ? `${invalidCount} skipped (missing mandatory Name/Phone or duplicate)` : '';
+        document.getElementById('bulk-csv-import-btn').disabled = pendingBulkMembers.length === 0;
+
+        const tbody = document.getElementById('bulk-csv-preview-tbody');
+        tbody.innerHTML = previewRows.map(r => `
+          <tr class="${r.valid ? 'bg-white' : 'bg-rose-50/60'}">
+            <td class="py-2 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.valid ? 'bg-emerald-100 text-pitch-600' : 'bg-rose-100 text-rose-600'}">
+                ${r.reason}
+              </span>
+            </td>
+            <td class="py-2 px-3 font-bold text-navy-950">${r.name}</td>
+            <td class="py-2 px-3 font-mono text-slate-600">${r.phone}</td>
+            <td class="py-2 px-3 text-slate-500">${r.email || '—'}</td>
+            <td class="py-2 px-3 text-slate-600">${r.role}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('bulk-csv-preview-wrap').classList.remove('hidden');
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmBulkMemberCSVImport() {
+      if (!canEdit() || !pendingBulkMembers.length) return;
+      const count = pendingBulkMembers.length;
+      db.members.push(...pendingBulkMembers);
+      pendingBulkMembers = [];
+      saveDB();
+      closeModal('modal-bulk-members');
+      renderAll();
+      showToast(`Successfully imported ${count} squad member${count === 1 ? '' : 's'}!`);
     }
 
     // =========================================================================
