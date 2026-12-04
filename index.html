@@ -226,6 +226,10 @@
           <i data-lucide="map-pin" class="w-4 h-4"></i>
           <span>Grounds &amp; Turfs</span>
         </button>
+        <button type="button" data-tab="gallery" onclick="switchTab('gallery')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition">
+          <i data-lucide="images" class="w-4 h-4"></i>
+          <span>Club Gallery</span>
+        </button>
         <button type="button" data-tab="users" onclick="switchTab('users')" class="nav-btn admin-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           <span>Users &amp; Permissions</span>
@@ -718,6 +722,104 @@
         </section>
 
         <!-- =============================================================== -->
+        <!-- TAB 4C: CLUB GALLERY (LIVE SLIDESHOW & GOOGLE DRIVE SYNC)       -->
+        <!-- =============================================================== -->
+        <section id="tab-gallery" class="tab-section hidden relative z-10 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-navy-950">Club Gallery &amp; Live Match Moments</h2>
+              <p class="text-xs text-slate-500">Auto-playing showcase synced from Google Drive (<span id="gallery-folder-badge" class="font-semibold text-navy-950">Royal Strikers Gallery</span>) — uses 0 KB of Firebase storage.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="syncGalleryFromDrive(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/90 border border-slate-200 hover:bg-slate-50 text-navy-950 text-xs font-bold transition">
+                <i data-lucide="refresh-cw" id="gallery-sync-icon" class="w-4 h-4 text-pitch-600"></i>
+                <span>Sync Drive Photos</span>
+              </button>
+              <button type="button" onclick="openGalleryAddModal()" class="editor-only inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">
+                <i data-lucide="image-plus" class="w-4 h-4 text-gold-400"></i>
+                <span>Add Drive Photo Link</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Auto-Playing Slideshow Hero -->
+          <div id="gallery-slideshow-card" class="relative overflow-hidden rounded-2xl bg-navy-950 border border-slate-800 shadow-xl">
+            <div class="relative aspect-[16/9] sm:aspect-[21/9] max-h-[460px] w-full bg-slate-950 flex items-center justify-center overflow-hidden">
+              <img id="gallery-slide-img" src="" alt="Club Match Highlight"
+                class="w-full h-full object-contain transition-opacity duration-700 opacity-0"
+                onload="this.classList.remove('opacity-0')"
+                onerror="handleGalleryImageError(this)" />
+
+              <!-- Empty / Loading State -->
+              <div id="gallery-empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 space-y-3">
+                <div class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-500/30 text-gold-400 flex items-center justify-center">
+                  <i data-lucide="camera" class="w-7 h-7"></i>
+                </div>
+                <div class="text-sm sm:text-base font-extrabold text-white">No Gallery Photos Loaded Yet</div>
+                <p class="text-xs text-slate-400 max-w-md">
+                  Upload photos into a Google Drive folder named <strong class="text-gold-400">Royal Strikers Gallery</strong> on <span id="gallery-empty-email" class="underline">royalstrikers.kakkanad@gmail.com</span> and click <strong>Sync Drive Photos</strong>, or add any Google Drive photo link.
+                </p>
+                <div class="flex flex-wrap justify-center gap-2 pt-1">
+                  <button type="button" onclick="syncGalleryFromDrive(true)" class="px-4 py-2 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold transition">
+                    Sync from Google Drive
+                  </button>
+                  <button type="button" onclick="openGalleryAddModal()" class="editor-only px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold transition">
+                    + Add Drive Photo Link
+                  </button>
+                </div>
+              </div>
+
+              <!-- Gradient Caption & Live Controls Bar -->
+              <div id="gallery-slide-overlay" class="hidden absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-4 sm:p-6 flex flex-wrap items-end justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-500/40 text-[10px] font-bold uppercase tracking-wider text-gold-400">
+                    <span id="gallery-live-dot" class="w-1.5 h-1.5 rounded-full bg-pitch-500 animate-pulse"></span>
+                    <span id="gallery-slide-counter">1 / 1</span>
+                    <span>•</span>
+                    <span id="gallery-slide-source">Google Drive</span>
+                  </div>
+                  <h3 id="gallery-slide-caption" class="text-sm sm:text-lg font-extrabold text-white truncate">Royal Strikers Match Moment</h3>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="stepGallerySlide(-1)" title="Previous Photo"
+                    class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm transition">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" id="gallery-play-pause-btn" onclick="toggleGalleryAutoplay()" title="Pause / Play Slideshow"
+                    class="px-3 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold flex items-center gap-1 transition">
+                    <i data-lucide="pause" id="gallery-play-pause-icon" class="w-3.5 h-3.5"></i>
+                    <span id="gallery-play-pause-label">Live</span>
+                  </button>
+                  <button type="button" onclick="stepGallerySlide(1)" title="Next Photo"
+                    class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm transition">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="openGalleryLightbox(gallerySlideIndex)" title="Full Screen View"
+                    class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-sm transition">
+                    <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slideshow Progress Bar -->
+            <div id="gallery-progress-track" class="hidden w-full h-1 bg-slate-800">
+              <div id="gallery-progress-fill" class="h-full bg-gradient-to-r from-gold-500 to-pitch-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Thumbnail Strip & All Photos Grid -->
+          <div id="gallery-grid-wrap" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">All Club Photos (<span id="gallery-total-count">0</span>)</h3>
+              <span class="text-[11px] text-slate-400">Click any photo to jump or view full screen</span>
+            </div>
+            <div id="gallery-thumbnails-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
         <!-- TAB 5: USERS & PERMISSIONS (ADMIN ONLY)                         -->
         <!-- =============================================================== -->
         <section id="tab-users" class="tab-section hidden relative z-10 space-y-5">
@@ -954,7 +1056,7 @@
                   </div>
                 </div>
                 <div class="pt-1">
-                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold shadow-sm transition">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold shadow-sm transition">
                     Save Club &amp; UI Settings
                   </button>
                 </div>
@@ -993,6 +1095,17 @@
                       class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
                     <button type="button" onclick="saveGasWebhook()" class="px-4 py-2 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shrink-0 transition">
                       Save &amp; Sync
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Google Drive Gallery Folder Name or Folder Link/ID</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="set-gallery-folder" placeholder="Royal Strikers Gallery"
+                      class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-gold-500" />
+                    <button type="button" onclick="saveGalleryFolderSetting()" class="px-4 py-2 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold shrink-0 transition">
+                      Save &amp; Load
                     </button>
                   </div>
                 </div>
@@ -1104,6 +1217,10 @@
       <button type="button" data-tab="grounds" onclick="switchTab('grounds')" class="mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
         <i data-lucide="map-pin" class="w-4 h-4"></i>
         <span class="truncate">Grounds</span>
+      </button>
+      <button type="button" data-tab="gallery" onclick="switchTab('gallery')" class="mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
+        <i data-lucide="images" class="w-4 h-4"></i>
+        <span class="truncate">Gallery</span>
       </button>
       <button type="button" data-tab="users" onclick="switchTab('users')" class="mobile-nav-btn admin-only flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400">
         <i data-lucide="shield-check" class="w-4 h-4"></i>
@@ -1623,6 +1740,58 @@
     </div>
   </div>
 
+  <!-- Modal: Add Google Drive Photo Link to Gallery -->
+  <div id="modal-gallery-add" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-navy-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm">Add Google Drive Photo to Gallery</h3>
+          <p class="text-[11px] text-gold-400 mt-0.5">Paste any Google Drive file share link (stored as lightweight URL)</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-gallery-add')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="gallery-add-form" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Google Drive Photo Share Link <span class="text-rose-500">*</span></label>
+          <input type="url" id="gal-drive-url" required placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+          <p class="text-[10px] text-slate-400 mt-1">Make sure link sharing in Drive is set to "Anyone with the link can view".</p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Match / Moment Caption</label>
+          <input type="text" id="gal-caption" placeholder="e.g. Champions Trophy Final @ Kakkanad Turf"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-gallery-add')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold">Add to Slideshow</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Fullscreen Gallery Lightbox -->
+  <div id="modal-gallery-lightbox" class="hidden fixed inset-0 z-[58] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4">
+    <div class="flex items-center justify-between text-white">
+      <div class="text-xs sm:text-sm font-bold truncate pr-4" id="lightbox-caption">Royal Strikers Photo</div>
+      <button type="button" onclick="closeModal('modal-gallery-lightbox')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div class="flex-1 flex items-center justify-center overflow-hidden my-2 relative">
+      <button type="button" onclick="stepLightbox(-1)" class="absolute left-2 sm:left-4 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Full View" class="max-h-full max-w-full object-contain rounded-xl" />
+      <button type="button" onclick="stepLightbox(1)" class="absolute right-2 sm:right-4 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+    <div class="text-center text-xs text-slate-400" id="lightbox-counter">1 / 1</div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1692,6 +1861,11 @@
     let idleCheckTimer = null;
     let lastActivityWriteTs = 0;
     let pendingBulkImportRows = [];
+    let driveGalleryPhotos = [];
+    let gallerySlideIndex = 0;
+    let galleryAutoplayTimer = null;
+    let isGalleryPlaying = true;
+    let lightboxIndex = 0;
 
     // Firebase Runtime State
     let fbApp = null;
@@ -1716,6 +1890,7 @@
           defaultMonthlyFee: 500,
           clubEmail: 'royalstrikers.kakkanad@gmail.com',
           gasWebhookUrl: DEFAULT_CLOUD_URL || '',
+          galleryFolder: 'Royal Strikers Gallery',
           clubLogo: null,
           heroTheme: 'navy-gold',
           watermarkOpacity: '0.18',
@@ -1734,6 +1909,7 @@
         ],
         members: [],
         grounds: [],
+        galleryLinks: [],
         monthlyContributions: {},
         transactions: []
       };
@@ -1765,8 +1941,10 @@
       if (!db.settings.clubTagline) db.settings.clubTagline = 'Official Fund Management Portal';
       if (!db.settings.defaultMonthlyFee) db.settings.defaultMonthlyFee = 500;
       if (!db.settings.clubEmail) db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com';
+      if (!db.settings.galleryFolder) db.settings.galleryFolder = 'Royal Strikers Gallery';
       if (!db.settings.heroTheme) db.settings.heroTheme = 'navy-gold';
       if (!db.settings.watermarkOpacity) db.settings.watermarkOpacity = '0.18';
+      if (!Array.isArray(db.galleryLinks)) db.galleryLinks = [];
       if (!db.settings.coreCommittee) {
         db.settings.coreCommittee = {
           recipients: [],
@@ -1955,6 +2133,8 @@
         'modal-transaction',
         'modal-member',
         'modal-ground',
+        'modal-gallery-add',
+        'modal-gallery-lightbox',
         'modal-user',
         'modal-confirm',
         'modal-install-guide'
@@ -2570,8 +2750,61 @@
 
     function copyAppsScriptCode() {
       const code = `var DB_FILE_NAME = "royal_strikers_db.json";
+var DEFAULT_GALLERY_FOLDER = "Royal Strikers Gallery";
+
+function extractDriveFolderId_(input) {
+  if (!input) return "";
+  var m = String(input).match(/[-\\w]{25,}/);
+  return m ? m[0] : "";
+}
+
+function getGalleryImages_(folderParam) {
+  var folder = null;
+  var folderId = extractDriveFolderId_(folderParam);
+  if (folderId) {
+    try { folder = DriveApp.getFolderById(folderId); } catch (err) {}
+  }
+  if (!folder) {
+    var folderName = (folderParam && String(folderParam).trim()) || DEFAULT_GALLERY_FOLDER;
+    var folders = DriveApp.getFoldersByName(folderName);
+    if (folders.hasNext()) {
+      folder = folders.next();
+    } else {
+      folder = DriveApp.createFolder(folderName);
+    }
+  }
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  var items = [];
+  var files = folder.getFiles();
+  while (files.hasNext()) {
+    var f = files.next();
+    var mime = f.getMimeType() || "";
+    if (mime.indexOf("image/") === 0) {
+      try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}
+      var id = f.getId();
+      var title = f.getName().replace(/\\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+      items.push({
+        id: id,
+        url: "https://drive.google.com/thumbnail?id=" + id + "&sz=w1600",
+        thumbUrl: "https://drive.google.com/thumbnail?id=" + id + "&sz=w480",
+        caption: title || "Royal Strikers Match Highlight",
+        date: Utilities.formatDate(f.getDateCreated(), Session.getScriptTimeZone(), "yyyy-MM-dd")
+      });
+    }
+  }
+  items.sort(function(a, b) { return (b.date || "").localeCompare(a.date || ""); });
+  return { status: "ok", folderName: folder.getName(), photos: items };
+}
 
 function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "load_db";
+  if (action === "get_gallery") {
+    var folderParam = (e && e.parameter && e.parameter.folder) ? e.parameter.folder : DEFAULT_GALLERY_FOLDER;
+    return ContentService.createTextOutput(JSON.stringify(getGalleryImages_(folderParam)))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   var files = DriveApp.getFilesByName(DB_FILE_NAME);
   if (files.hasNext()) {
     var content = files.next().getBlob().getDataAsString();
@@ -3043,6 +3276,12 @@ function doPost(e) {
       document.getElementById('set-monthly-fee').value = db.settings.defaultMonthlyFee || 500;
       document.getElementById('set-club-email').value = email;
       document.getElementById('set-gas-url').value = db.settings.gasWebhookUrl || '';
+      const setGalEl = document.getElementById('set-gallery-folder');
+      if (setGalEl) setGalEl.value = db.settings.galleryFolder || 'Royal Strikers Gallery';
+      const galBadgeEl = document.getElementById('gallery-folder-badge');
+      if (galBadgeEl) galBadgeEl.textContent = db.settings.galleryFolder || 'Royal Strikers Gallery';
+      const galEmptyEmailEl = document.getElementById('gallery-empty-email');
+      if (galEmptyEmailEl) galEmptyEmailEl.textContent = email;
       const heroThemeEl = document.getElementById('set-hero-theme');
       if (heroThemeEl) heroThemeEl.value = db.settings.heroTheme || 'navy-gold';
       const wmOpEl = document.getElementById('set-watermark-opacity');
@@ -3500,6 +3739,7 @@ function doPost(e) {
       transactions: 'Transactions Ledger',
       members: 'Squad & Club Members',
       grounds: 'Grounds & Turfs Directory',
+      gallery: 'Club Gallery — Live Moments',
       users: 'Users & Permissions',
       settings: 'Settings & Backup'
     };
@@ -3544,6 +3784,10 @@ function doPost(e) {
       if (tabId === 'transactions') renderTransactions();
       if (tabId === 'members') renderMembers();
       if (tabId === 'grounds') renderGrounds();
+      if (tabId === 'gallery') {
+        renderGallery();
+        if (!driveGalleryPhotos.length && getCloudUrl()) syncGalleryFromDrive(false);
+      }
       if (tabId === 'users') renderUsers();
       if (tabId === 'settings' && isAdmin()) {
         renderCoreCommitteeSettings();
@@ -3572,6 +3816,7 @@ function doPost(e) {
       renderTransactions();
       renderMembers();
       renderGrounds();
+      renderGallery();
       if (isAdmin()) {
         renderUsers();
         runFullFinancialAudit(false);
@@ -5310,6 +5555,310 @@ function doPost(e) {
       ].join(','));
       triggerDownload([headers.join(','), ...rows].join('\n'), `royal_strikers_grounds_${todayISO()}.csv`, 'text/csv;charset=utf-8;');
       showToast('Grounds & Turfs CSV exported!');
+    }
+
+    // =========================================================================
+    // CLUB GALLERY (LIVE AUTO-PLAYING SLIDESHOW + GOOGLE DRIVE SYNC)
+    // =========================================================================
+    function extractGoogleDriveFileId(url) {
+      if (!url) return '';
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]{20,})/,
+        /[?&]id=([a-zA-Z0-9_-]{20,})/,
+        /\/d\/([a-zA-Z0-9_-]{20,})/
+      ];
+      for (const re of patterns) {
+        const m = String(url).match(re);
+        if (m && m[1]) return m[1];
+      }
+      return '';
+    }
+
+    function normalizeDriveImageUrls(rawUrl, caption = '') {
+      const fileId = extractGoogleDriveFileId(rawUrl);
+      if (fileId) {
+        return {
+          url: `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`,
+          thumbUrl: `https://drive.google.com/thumbnail?id=${fileId}&sz=w480`,
+          fallbackUrl: `https://lh3.googleusercontent.com/d/${fileId}=w1600`,
+          caption: caption || 'Royal Strikers Highlight'
+        };
+      }
+      return {
+        url: rawUrl,
+        thumbUrl: rawUrl,
+        fallbackUrl: '',
+        caption: caption || 'Royal Strikers Highlight'
+      };
+    }
+
+    function getCombinedGalleryPhotos() {
+      const manual = (db && Array.isArray(db.galleryLinks) ? db.galleryLinks : []).map(item => ({
+        id: item.id,
+        url: item.url,
+        thumbUrl: item.thumbUrl || item.url,
+        fallbackUrl: item.fallbackUrl || '',
+        caption: item.caption || 'Royal Strikers Match Moment',
+        source: 'Pinned Drive Photo',
+        isManual: true
+      }));
+      const fromFolder = (driveGalleryPhotos || []).map(p => ({
+        id: p.id,
+        url: p.url,
+        thumbUrl: p.thumbUrl || p.url,
+        fallbackUrl: p.id ? `https://lh3.googleusercontent.com/d/${p.id}=w1600` : '',
+        caption: p.caption || 'Royal Strikers Match Highlight',
+        source: 'Google Drive Folder',
+        isManual: false
+      }));
+      const seen = new Set();
+      const combined = [];
+      [...fromFolder, ...manual].forEach(item => {
+        if (!item.url || seen.has(item.url)) return;
+        seen.add(item.url);
+        combined.push(item);
+      });
+      return combined;
+    }
+
+    function handleGalleryImageError(imgEl) {
+      const fb = imgEl.dataset.fallback;
+      if (fb && imgEl.src !== fb) {
+        imgEl.src = fb;
+        imgEl.dataset.fallback = '';
+      } else {
+        imgEl.classList.remove('opacity-0');
+      }
+    }
+
+    async function syncGalleryFromDrive(showFeedback = false) {
+      const url = getCloudUrl();
+      const icon = document.getElementById('gallery-sync-icon');
+      if (!url) {
+        if (showFeedback) showToast('Connect your Google Apps Script Web App URL in Settings to auto-load Drive folder photos.', 'info');
+        return;
+      }
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        const folderName = (db && db.settings && db.settings.galleryFolder) || 'Royal Strikers Gallery';
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=get_gallery&folder=${encodeURIComponent(folderName)}&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        let parsed = null;
+        try { parsed = JSON.parse(text); } catch (e) {}
+
+        if (parsed && parsed.status === 'ok' && Array.isArray(parsed.photos)) {
+          driveGalleryPhotos = parsed.photos;
+          gallerySlideIndex = 0;
+          renderGallery();
+          if (showFeedback) {
+            showToast(`Loaded ${parsed.photos.length} photo(s) from "${parsed.folderName || folderName}"!`);
+          }
+        } else if (showFeedback) {
+          showToast('Redeploy your Google Apps Script with the updated Combined Code to enable Drive folder sync.', 'error');
+        }
+      } catch (err) {
+        if (showFeedback) showToast('Could not reach Google Drive gallery script.', 'error');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function saveGalleryFolderSetting() {
+      if (!isAdmin()) return;
+      const val = document.getElementById('set-gallery-folder').value.trim() || 'Royal Strikers Gallery';
+      db.settings.galleryFolder = val;
+      saveDB();
+      renderBranding();
+      syncGalleryFromDrive(true);
+    }
+
+    function startGalleryAutoplay() {
+      stopGalleryAutoplay();
+      const photos = getCombinedGalleryPhotos();
+      if (!isGalleryPlaying || photos.length <= 1) return;
+      galleryAutoplayTimer = setInterval(() => {
+        if (currentActiveTab === 'gallery' && !document.hidden && !isAnyModalOpen()) {
+          stepGallerySlide(1);
+        }
+      }, 4200);
+    }
+
+    function stopGalleryAutoplay() {
+      if (galleryAutoplayTimer) {
+        clearInterval(galleryAutoplayTimer);
+        galleryAutoplayTimer = null;
+      }
+    }
+
+    function toggleGalleryAutoplay() {
+      isGalleryPlaying = !isGalleryPlaying;
+      const iconEl = document.getElementById('gallery-play-pause-icon');
+      const lblEl = document.getElementById('gallery-play-pause-label');
+      const dotEl = document.getElementById('gallery-live-dot');
+      if (iconEl) iconEl.setAttribute('data-lucide', isGalleryPlaying ? 'pause' : 'play');
+      if (lblEl) lblEl.textContent = isGalleryPlaying ? 'Live' : 'Paused';
+      if (dotEl) dotEl.className = isGalleryPlaying ? 'w-1.5 h-1.5 rounded-full bg-pitch-500 animate-pulse' : 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      if (window.lucide) lucide.createIcons();
+      if (isGalleryPlaying) startGalleryAutoplay();
+      else stopGalleryAutoplay();
+    }
+
+    function stepGallerySlide(delta) {
+      const photos = getCombinedGalleryPhotos();
+      if (!photos.length) return;
+      gallerySlideIndex = (gallerySlideIndex + delta + photos.length) % photos.length;
+      updateActiveGallerySlide();
+    }
+
+    function jumpToGallerySlide(idx) {
+      gallerySlideIndex = idx;
+      updateActiveGallerySlide();
+      if (isGalleryPlaying) startGalleryAutoplay();
+    }
+
+    function updateActiveGallerySlide() {
+      const photos = getCombinedGalleryPhotos();
+      if (!photos.length) return;
+      if (gallerySlideIndex >= photos.length) gallerySlideIndex = 0;
+      const current = photos[gallerySlideIndex];
+
+      const imgEl = document.getElementById('gallery-slide-img');
+      if (imgEl) {
+        imgEl.classList.add('opacity-0');
+        imgEl.dataset.fallback = current.fallbackUrl || '';
+        imgEl.src = current.url;
+      }
+      const capEl = document.getElementById('gallery-slide-caption');
+      if (capEl) capEl.textContent = current.caption;
+      const cntEl = document.getElementById('gallery-slide-counter');
+      if (cntEl) cntEl.textContent = `${gallerySlideIndex + 1} / ${photos.length}`;
+      const srcEl = document.getElementById('gallery-slide-source');
+      if (srcEl) srcEl.textContent = current.source;
+      const progEl = document.getElementById('gallery-progress-fill');
+      if (progEl) progEl.style.width = `${Math.round(((gallerySlideIndex + 1) / photos.length) * 100)}%`;
+
+      document.querySelectorAll('.gallery-thumb-card').forEach((card, i) => {
+        if (i === gallerySlideIndex) {
+          card.classList.add('ring-2', 'ring-gold-500', 'scale-[1.02]');
+        } else {
+          card.classList.remove('ring-2', 'ring-gold-500', 'scale-[1.02]');
+        }
+      });
+    }
+
+    function renderGallery() {
+      const photos = getCombinedGalleryPhotos();
+      const emptyEl = document.getElementById('gallery-empty-state');
+      const overlayEl = document.getElementById('gallery-slide-overlay');
+      const progTrack = document.getElementById('gallery-progress-track');
+      const gridWrap = document.getElementById('gallery-grid-wrap');
+      const thumbsGrid = document.getElementById('gallery-thumbnails-grid');
+      const totalCountEl = document.getElementById('gallery-total-count');
+
+      if (!emptyEl) return;
+
+      if (!photos.length) {
+        emptyEl.classList.remove('hidden');
+        overlayEl.classList.add('hidden');
+        progTrack.classList.add('hidden');
+        gridWrap.classList.add('hidden');
+        stopGalleryAutoplay();
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      overlayEl.classList.remove('hidden');
+      progTrack.classList.remove('hidden');
+      gridWrap.classList.remove('hidden');
+      if (totalCountEl) totalCountEl.textContent = photos.length;
+
+      thumbsGrid.innerHTML = photos.map((p, idx) => `
+        <div onclick="jumpToGallerySlide(${idx})"
+          class="gallery-thumb-card group relative aspect-[4/3] rounded-xl overflow-hidden bg-navy-950 border border-slate-200 shadow-sm cursor-pointer transition">
+          <img src="${p.thumbUrl}" data-fallback="${p.fallbackUrl || ''}" onerror="handleGalleryImageError(this)" alt="${p.caption}"
+            class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-2">
+            <div class="text-[11px] font-bold text-white truncate">${p.caption}</div>
+          </div>
+          <div class="absolute top-1.5 right-1.5 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+            <button type="button" onclick="event.stopPropagation(); openGalleryLightbox(${idx})" title="Full Screen"
+              class="p-1.5 rounded-lg bg-black/70 text-white hover:bg-black">
+              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+            </button>
+            ${(p.isManual && canEdit()) ? `
+              <button type="button" onclick="event.stopPropagation(); removeManualGalleryPhoto('${p.id}')" title="Remove"
+                class="p-1.5 rounded-lg bg-rose-600 text-white hover:bg-rose-500">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      updateActiveGallerySlide();
+      startGalleryAutoplay();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openGalleryAddModal() {
+      if (!canEdit()) return;
+      document.getElementById('gal-drive-url').value = '';
+      document.getElementById('gal-caption').value = '';
+      document.getElementById('modal-gallery-add').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('gallery-add-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const rawUrl = document.getElementById('gal-drive-url').value.trim();
+      const caption = document.getElementById('gal-caption').value.trim();
+      if (!rawUrl) return;
+
+      const normalized = normalizeDriveImageUrls(rawUrl, caption);
+      if (!Array.isArray(db.galleryLinks)) db.galleryLinks = [];
+      db.galleryLinks.unshift({
+        id: 'gal_' + Date.now(),
+        url: normalized.url,
+        thumbUrl: normalized.thumbUrl,
+        fallbackUrl: normalized.fallbackUrl,
+        caption: normalized.caption
+      });
+      saveDB();
+      closeModal('modal-gallery-add');
+      gallerySlideIndex = 0;
+      renderGallery();
+      showToast('Photo added to live Club Gallery!');
+    });
+
+    function removeManualGalleryPhoto(id) {
+      if (!canEdit()) return;
+      db.galleryLinks = (db.galleryLinks || []).filter(x => x.id !== id);
+      saveDB();
+      renderGallery();
+      showToast('Photo removed from gallery.', 'info');
+    }
+
+    function openGalleryLightbox(idx) {
+      const photos = getCombinedGalleryPhotos();
+      if (!photos.length) return;
+      lightboxIndex = (idx + photos.length) % photos.length;
+      const p = photos[lightboxIndex];
+      const img = document.getElementById('lightbox-img');
+      img.dataset.fallback = p.fallbackUrl || '';
+      img.src = p.url;
+      document.getElementById('lightbox-caption').textContent = p.caption;
+      document.getElementById('lightbox-counter').textContent = `${lightboxIndex + 1} / ${photos.length}`;
+      document.getElementById('modal-gallery-lightbox').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stepLightbox(delta) {
+      openGalleryLightbox(lightboxIndex + delta);
     }
 
     // =========================================================================
