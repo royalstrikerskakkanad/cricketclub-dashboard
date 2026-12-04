@@ -1472,8 +1472,6 @@
     // =========================================================================
     // CONSTANTS & CATEGORIES
     // =========================================================================
-    // 1. INSTANT LIVE SYNC (FIREBASE FIRESTORE):
-    // Embedded Firebase configuration for instant (<1s) multi-device live sync:
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCl0ogxwEeDYumLA9wxk7BK56GVkcR8ePk",
       authDomain: "rs-dashboard-7b458.firebaseapp.com",
@@ -1484,14 +1482,13 @@
       measurementId: "G-9T9EEHBGL9"
     };
 
-    // 2. AUTOMATED GMAIL RECEIPTS (GOOGLE APPS SCRIPT WEB APP URL):
     const DEFAULT_CLOUD_URL = '';
     const FIREBASE_CONFIG_KEY = 'royal_strikers_firebase_config';
     const CLOUD_URL_KEY = 'royal_strikers_cloud_url';
     const STORAGE_KEY = 'royal_strikers_portal_v3';
     const ADMIN_RESET_LOCAL_FLAG = 'royal_strikers_admin_reset_v1';
     const SESSION_STORAGE_KEY = 'royal_strikers_active_session_v1';
-    const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes idle auto-logout
+    const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
     const LIVE_SYNC_INTERVAL_MS = 15000;
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -1518,12 +1515,12 @@
     let db = null;
     let currentUser = null;
     let activeNotifyContext = null;
+    let pendingBulkMembers = [];
     let chartMonthly = null;
     let chartCategories = null;
-    let chartMembers = null;
     let chartDuesProgress = null;
     let chartPaymentModes = null;
-    let pendingBulkMembers = [];
+    let chartMembers = null;
     let cloudPushTimer = null;
     let liveSyncTimer = null;
     let isCloudBusy = false;
@@ -1541,6 +1538,12 @@
     let isFirebaseActive = false;
     let fbInitialSyncPromise = null;
 
+    function roundMoney(val) {
+      const n = Number(val);
+      if (!isFinite(n)) return 0;
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
     function createBlankProductionData() {
       return {
         settings: {
@@ -1550,15 +1553,15 @@
           watermarkStrength: 'medium',
           defaultMonthlyFee: 500,
           clubEmail: 'royalstrikers.kakkanad@gmail.com',
-          coreCommitteeEmails: ['royalstrikers.kakkanad@gmail.com'],
+          gasWebhookUrl: DEFAULT_CLOUD_URL || '',
+          clubLogo: null,
+          lastBackupDate: null,
+          coreCommitteeEmails: [],
           autoMonthlyReport: true,
           autoAnnualReport: true,
           lastMonthlyReportPeriod: '',
           lastAnnualReportYear: '',
-          lastReportSentLog: '',
-          gasWebhookUrl: DEFAULT_CLOUD_URL || '',
-          clubLogo: null,
-          lastBackupDate: null
+          lastReportSentLog: ''
         },
         users: [
           { id: 'u_admin', displayName: 'Club Admin', username: 'admin', password: 'admin123', role: 'admin' }
@@ -1567,10 +1570,6 @@
         monthlyContributions: {},
         transactions: []
       };
-    }
-
-    function roundMoney(val) {
-      return Math.round((Number(val) || 0) * 100) / 100;
     }
 
     function ensureDefaultAdminCredentials() {
@@ -1593,15 +1592,36 @@
       return true;
     }
 
-    function syncMonthlyContributionsFromTransactions() {
-      if (!db || !Array.isArray(db.transactions)) return false;
-      if (!db.monthlyContributions) db.monthlyContributions = {};
+    function normalizeAndReconcileDB() {
+      if (!db) return false;
       let changed = false;
 
+      if (!db.settings) { db.settings = {}; changed = true; }
+      if (!db.settings.clubName) { db.settings.clubName = 'Royal Strikers Cricket Club'; changed = true; }
+      if (!db.settings.clubTagline) { db.settings.clubTagline = 'Treasury & Analytics'; changed = true; }
+      if (!db.settings.themePreset) { db.settings.themePreset = 'royal'; changed = true; }
+      if (!db.settings.watermarkStrength) { db.settings.watermarkStrength = 'medium'; changed = true; }
+      if (!db.settings.clubEmail) { db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com'; changed = true; }
+      if (!Array.isArray(db.settings.coreCommitteeEmails)) { db.settings.coreCommitteeEmails = []; changed = true; }
+      if (!Array.isArray(db.users)) { db.users = []; changed = true; }
+      if (!Array.isArray(db.members)) { db.members = []; changed = true; }
+      if (!Array.isArray(db.transactions)) { db.transactions = []; changed = true; }
+      if (!db.monthlyContributions || typeof db.monthlyContributions !== 'object') {
+        db.monthlyContributions = {};
+        changed = true;
+      }
+
+      const validTxIds = new Set();
       db.transactions.forEach(tx => {
+        validTxIds.add(tx.id);
+        const cleanAmt = roundMoney(tx.amount);
+        if (tx.amount !== cleanAmt) {
+          tx.amount = cleanAmt;
+          changed = true;
+        }
         if (tx.type === 'income' && tx.category === 'Monthly Contribution' && tx.date) {
           let resolvedMemberId = tx.memberId || '';
-          if (!resolvedMemberId && tx.memberName && Array.isArray(db.members)) {
+          if (!resolvedMemberId && tx.memberName) {
             const matchedMember = db.members.find(m => (m.name || '').trim().toLowerCase() === tx.memberName.trim().toLowerCase());
             if (matchedMember) {
               resolvedMemberId = matchedMember.id;
@@ -1617,12 +1637,13 @@
             const month = Number(parts[1]) - 1;
             if (!isNaN(year) && month >= 0 && month <= 11) {
               const key = tx.mcKey || `${resolvedMemberId}_${year}_${month}`;
-              if (!db.monthlyContributions[key]) {
+              const existingMc = db.monthlyContributions[key];
+              if (!existingMc) {
                 db.monthlyContributions[key] = {
                   memberId: resolvedMemberId,
                   year,
                   month,
-                  amount: roundMoney(tx.amount),
+                  amount: cleanAmt,
                   date: tx.date,
                   paymentMode: tx.paymentMode || 'UPI',
                   notes: tx.notes || `${MONTHS[month]} ${year} Monthly Contribution`,
@@ -1632,83 +1653,34 @@
                 };
                 tx.mcKey = key;
                 changed = true;
+              } else if (roundMoney(existingMc.amount) !== cleanAmt && existingMc.txId === tx.id) {
+                existingMc.amount = cleanAmt;
+                changed = true;
               }
             }
           }
         }
       });
+
+      Object.keys(db.monthlyContributions).forEach(key => {
+        const entry = db.monthlyContributions[key];
+        if (!entry) return;
+        const cleanAmt = roundMoney(entry.amount);
+        if (entry.amount !== cleanAmt) {
+          entry.amount = cleanAmt;
+          changed = true;
+        }
+        if (entry.txId && !validTxIds.has(entry.txId)) {
+          delete db.monthlyContributions[key];
+          changed = true;
+        }
+      });
+
       return changed;
     }
 
-    function normalizeAndReconcileDB() {
-      if (!db) return false;
-      let changed = false;
-
-      if (!db.settings) { db.settings = {}; changed = true; }
-      if (!db.settings.clubEmail) { db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com'; changed = true; }
-      if (!Array.isArray(db.settings.coreCommitteeEmails)) {
-        db.settings.coreCommitteeEmails = Array.isArray(db.settings.adminGroupEmails)
-          ? [...db.settings.adminGroupEmails]
-          : [db.settings.clubEmail];
-        changed = true;
-      }
-      if (typeof db.settings.autoMonthlyReport !== 'boolean') { db.settings.autoMonthlyReport = true; changed = true; }
-      if (typeof db.settings.autoAnnualReport !== 'boolean') { db.settings.autoAnnualReport = true; changed = true; }
-      if (!Array.isArray(db.members)) { db.members = []; changed = true; }
-      if (!Array.isArray(db.transactions)) { db.transactions = []; changed = true; }
-      if (!db.monthlyContributions || typeof db.monthlyContributions !== 'object') { db.monthlyContributions = {}; changed = true; }
-
-      db.transactions.forEach(tx => {
-        const cleanAmt = roundMoney(tx.amount);
-        if (tx.amount !== cleanAmt) {
-          tx.amount = cleanAmt;
-          changed = true;
-        }
-        if (tx.memberId) {
-          const m = db.members.find(x => x.id === tx.memberId);
-          if (m && tx.memberName !== m.name) {
-            tx.memberName = m.name;
-            changed = true;
-          }
-        } else if (tx.memberName) {
-          const m = db.members.find(x => (x.name || '').trim().toLowerCase() === tx.memberName.trim().toLowerCase());
-          if (m) {
-            tx.memberId = m.id;
-            tx.memberName = m.name;
-            changed = true;
-          }
-        }
-      });
-
-      Object.keys(db.monthlyContributions).forEach(key => {
-        const mc = db.monthlyContributions[key];
-        if (!mc) {
-          delete db.monthlyContributions[key];
-          changed = true;
-          return;
-        }
-        const cleanMcAmt = roundMoney(mc.amount);
-        if (mc.amount !== cleanMcAmt) {
-          mc.amount = cleanMcAmt;
-          changed = true;
-        }
-        if (mc.txId) {
-          const linkedTx = db.transactions.find(t => t.id === mc.txId);
-          if (!linkedTx) {
-            delete db.monthlyContributions[key];
-            changed = true;
-          } else if (roundMoney(linkedTx.amount) !== cleanMcAmt) {
-            mc.amount = roundMoney(linkedTx.amount);
-            changed = true;
-          }
-        }
-      });
-
-      if (syncMonthlyContributionsFromTransactions()) {
-        changed = true;
-      }
-
-      return changed;
+    function syncMonthlyContributionsFromTransactions() {
+      return normalizeAndReconcileDB();
     }
 
     function isAnyModalOpen() {
@@ -1879,6 +1851,7 @@
                 const refreshed = db.users.find(u => u.id === currentUser.id || u.username === currentUser.username);
                 if (refreshed) { currentUser = refreshed; applyRolePermissions(); }
                 renderAll();
+                checkAndSendScheduledCoreCommitteeReports();
               } else {
                 renderBranding();
               }
@@ -2034,7 +2007,7 @@
         showToast('Paste and connect your Firebase config first.', 'error');
         return;
       }
-      const snippet = `const DEFAULT_FIREBASE_CONFIG = \`${JSON.stringify(cfg, null, 2)}\`;`;
+      const snippet = `const DEFAULT_FIREBASE_CONFIG = ${JSON.stringify(cfg, null, 2)};`;
       const ta = document.createElement('textarea');
       ta.value = snippet;
       document.body.appendChild(ta);
@@ -2146,13 +2119,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           db = JSON.parse(raw);
-          if (!db.settings) db.settings = {};
-          if (!db.settings.clubEmail) db.settings.clubEmail = 'royalstrikers.kakkanad@gmail.com';
+          const repairedMc = normalizeAndReconcileDB();
           if (!db.settings.gasWebhookUrl) {
             db.settings.gasWebhookUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '';
           }
           if (db.settings.gasWebhookUrl) localStorage.setItem(CLOUD_URL_KEY, db.settings.gasWebhookUrl);
-          const repairedMc = normalizeAndReconcileDB();
           if (!localStorage.getItem(ADMIN_RESET_LOCAL_FLAG)) {
             ensureDefaultAdminCredentials();
             localStorage.setItem(ADMIN_RESET_LOCAL_FLAG, '1');
@@ -2408,7 +2379,7 @@ function doPost(e) {
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('Combined Google Apps Script code (Receipts + Admin Reports) copied!');
+      showToast('Combined Google Apps Script code copied!');
     }
 
     async function saveGasWebhook() {
@@ -2429,7 +2400,7 @@ function doPost(e) {
     // HELPERS: FORMATTING, TOASTS, MODALS, RBAC
     // =========================================================================
     function formatINR(val) {
-      const n = Number(val) || 0;
+      const n = roundMoney(val);
       return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
     }
 
@@ -2491,25 +2462,25 @@ function doPost(e) {
     });
 
     // =========================================================================
-    // BRANDING & LOGO UPLOAD
+    // BRANDING, THEME PRESETS & LOGO UPLOAD
     // =========================================================================
-    function getShortClubName(fullName) {
-      const cleaned = (fullName || 'Royal Strikers').replace(/\s*cricket\s*club\s*/i, '').trim();
-      return cleaned || 'Royal Strikers';
-    }
-
-    const HERO_THEME_CLASSES = {
+    const THEME_PRESET_CLASSES = {
       royal: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 text-white p-5 sm:p-7 shadow-lg border border-slate-800',
-      emerald: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-950 to-navy-950 text-white p-5 sm:p-7 shadow-lg border border-emerald-900/60',
-      midnight: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-zinc-900 to-neutral-950 text-white p-5 sm:p-7 shadow-lg border border-zinc-800',
-      crimson: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-950 via-navy-950 to-slate-950 text-white p-5 sm:p-7 shadow-lg border border-rose-900/60'
+      emerald: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-950 to-navy-950 text-white p-5 sm:p-7 shadow-lg border border-emerald-800/70',
+      midnight: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-zinc-900 to-stone-900 text-white p-5 sm:p-7 shadow-lg border border-amber-500/30',
+      crimson: 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-rose-950 via-navy-950 to-slate-950 text-white p-5 sm:p-7 shadow-lg border border-rose-800/60'
     };
 
     const WATERMARK_OPACITY_CLASSES = {
       subtle: 'relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.14] drop-shadow-[0_12px_28px_rgba(11,17,32,0.16)] transition-all duration-500 flex items-center justify-center',
-      medium: 'relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.22] drop-shadow-[0_12px_28px_rgba(11,17,32,0.18)] transition-all duration-500 flex items-center justify-center',
-      bold: 'relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.32] drop-shadow-[0_12px_28px_rgba(11,17,32,0.22)] transition-all duration-500 flex items-center justify-center'
+      medium: 'relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.22] drop-shadow-[0_12px_28px_rgba(11,17,32,0.20)] transition-all duration-500 flex items-center justify-center',
+      bold: 'relative w-72 h-72 sm:w-[400px] sm:h-[400px] opacity-[0.32] drop-shadow-[0_14px_32px_rgba(11,17,32,0.25)] transition-all duration-500 flex items-center justify-center'
     };
+
+    function getShortClubName(fullName) {
+      const cleaned = (fullName || 'Royal Strikers').replace(/\s*cricket\s*club\s*/i, '').trim();
+      return cleaned || 'Royal Strikers';
+    }
 
     function renderBranding() {
       const name = db.settings.clubName || 'Royal Strikers Cricket Club';
@@ -2524,20 +2495,20 @@ function doPost(e) {
       document.getElementById('header-club-name').textContent = name;
       const dashHeroClubEl = document.getElementById('dash-hero-club-name');
       if (dashHeroClubEl) dashHeroClubEl.textContent = shortName;
-      const dashHeroTagEl = document.getElementById('dash-hero-tagline');
-      if (dashHeroTagEl) dashHeroTagEl.textContent = tagline;
+      const dashHeroTaglineEl = document.getElementById('dash-hero-tagline');
+      if (dashHeroTaglineEl) dashHeroTaglineEl.textContent = tagline;
       const dashBgTextEl = document.getElementById('dash-bg-text');
       if (dashBgTextEl) dashBgTextEl.textContent = shortName.toUpperCase();
 
       const heroBannerEl = document.getElementById('dash-hero-banner');
-      if (heroBannerEl) heroBannerEl.className = HERO_THEME_CLASSES[themePreset] || HERO_THEME_CLASSES.royal;
+      if (heroBannerEl) heroBannerEl.className = THEME_PRESET_CLASSES[themePreset] || THEME_PRESET_CLASSES.royal;
 
-      const dashBgLogoEl = document.getElementById('dash-bg-logo');
-      if (dashBgLogoEl) dashBgLogoEl.className = WATERMARK_OPACITY_CLASSES[watermarkStrength] || WATERMARK_OPACITY_CLASSES.medium;
+      const bgLogoEl = document.getElementById('dash-bg-logo');
+      if (bgLogoEl) bgLogoEl.className = WATERMARK_OPACITY_CLASSES[watermarkStrength] || WATERMARK_OPACITY_CLASSES.medium;
 
       document.getElementById('set-club-name').value = name;
-      const tagInput = document.getElementById('set-club-tagline');
-      if (tagInput) tagInput.value = tagline;
+      const taglineInput = document.getElementById('set-club-tagline');
+      if (taglineInput) taglineInput.value = tagline;
       const themeSel = document.getElementById('set-theme-preset');
       if (themeSel) themeSel.value = themePreset;
       const wmSel = document.getElementById('set-watermark-strength');
@@ -2565,7 +2536,7 @@ function doPost(e) {
         ? `<img src="${db.settings.clubLogo}" alt="${name} Watermark" class="w-full h-full object-contain" />`
         : DEFAULT_CREST_SVG;
 
-      ['login-logo-container', 'sidebar-logo-container', 'mobile-logo-container', 'settings-logo-preview', 'receipt-logo-box'].forEach(id => {
+      ['login-logo-container', 'sidebar-logo-container', 'mobile-logo-container', 'settings-logo-preview', 'receipt-logo-box', 'dash-hero-crest-badge'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = logoHTML;
       });
@@ -2574,8 +2545,6 @@ function doPost(e) {
         const el = document.getElementById(id);
         if (el) el.innerHTML = watermarkLogoHTML;
       });
-      const heroCrestBadge = document.getElementById('dash-hero-crest-badge');
-      if (heroCrestBadge) heroCrestBadge.innerHTML = logoHTML;
 
       const lastBackup = db.settings.lastBackupDate
         ? new Date(db.settings.lastBackupDate).toLocaleString()
@@ -2594,14 +2563,14 @@ function doPost(e) {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxDim = 200;
+          const maxDim = 240;
           let w = img.width, h = img.height;
           if (w > h && w > maxDim) { h = (h * maxDim) / w; w = maxDim; }
           else if (h > maxDim) { w = (w * maxDim) / h; h = maxDim; }
           canvas.width = w;
           canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          db.settings.clubLogo = canvas.toDataURL('image/png', 0.85);
+          db.settings.clubLogo = canvas.toDataURL('image/png', 0.9);
           saveDB();
           renderBranding();
           showToast('Club icon updated!');
@@ -2624,15 +2593,15 @@ function doPost(e) {
       e.preventDefault();
       if (!isAdmin()) return;
       db.settings.clubName = document.getElementById('set-club-name').value.trim() || 'Royal Strikers Cricket Club';
-      db.settings.clubTagline = (document.getElementById('set-club-tagline').value || '').trim() || 'Treasury & Analytics';
+      db.settings.clubTagline = document.getElementById('set-club-tagline').value.trim() || 'Treasury & Analytics';
       db.settings.themePreset = document.getElementById('set-theme-preset').value || 'royal';
       db.settings.watermarkStrength = document.getElementById('set-watermark-strength').value || 'medium';
-      db.settings.defaultMonthlyFee = Math.max(1, Number(document.getElementById('set-monthly-fee').value) || 500);
+      db.settings.defaultMonthlyFee = Math.max(1, roundMoney(document.getElementById('set-monthly-fee').value) || 500);
       db.settings.clubEmail = document.getElementById('set-club-email').value.trim() || 'royalstrikers.kakkanad@gmail.com';
       saveDB();
       renderBranding();
       renderAll();
-      showToast('Branding & theme settings saved!');
+      showToast('Club branding & theme settings saved!');
     });
 
     function openQuickFeeEdit() {
@@ -2645,7 +2614,6 @@ function doPost(e) {
     // AUTHENTICATION, MULTI-USER SESSIONS & 10-MIN IDLE AUTO-LOGOUT
     // =========================================================================
     function getSessionStore() {
-      // Use sessionStorage so even two tabs in the SAME browser can log in as different users simultaneously
       try {
         if (window.sessionStorage) return window.sessionStorage;
       } catch (e) {}
@@ -2722,44 +2690,41 @@ function doPost(e) {
       document.getElementById('app-shell').classList.remove('hidden');
 
       applyRolePermissions();
-      switchTab('dashboard');
+      switchTab(activeTabId || 'dashboard');
       renderAll();
 
       if (!isRestored) {
         showToast(`Welcome, ${currentUser.displayName}!`);
       }
-
       if (isAdmin()) {
-        setTimeout(() => checkAndSendScheduledCoreCommitteeReports(), 1500);
+        checkAndSendScheduledCoreCommitteeReports();
       }
     }
 
     function tryRestoreSession() {
-      if (!db || !Array.isArray(db.users)) return false;
       try {
-        const store = getSessionStore();
-        const raw = store.getItem(SESSION_STORAGE_KEY);
+        const raw = getSessionStore().getItem(SESSION_STORAGE_KEY);
         if (!raw) return false;
-
-        const saved = JSON.parse(raw);
-        if (!saved || !saved.lastActiveAt) {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.lastActiveAt) {
           clearPersistedSession();
           return false;
         }
-
-        if (Date.now() - saved.lastActiveAt >= IDLE_TIMEOUT_MS) {
+        if (Date.now() - parsed.lastActiveAt >= IDLE_TIMEOUT_MS) {
           clearPersistedSession();
           return false;
         }
-
-        const matchedUser = db.users.find(
-          u => u.id === saved.userId || (u.username || '').toLowerCase() === (saved.username || '').toLowerCase()
+        const matchedUser = (db.users || []).find(
+          x => x.id === parsed.userId || (x.username || '').toLowerCase() === (parsed.username || '').toLowerCase()
         );
-        if (!matchedUser) return false;
-
+        if (!matchedUser) {
+          clearPersistedSession();
+          return false;
+        }
         activateAuthenticatedSession(matchedUser, true);
         return true;
       } catch (e) {
+        clearPersistedSession();
         return false;
       }
     }
@@ -2824,7 +2789,7 @@ function doPost(e) {
         if (!found) {
           if (errSpan) {
             errSpan.textContent = (!getFirebaseConfig() && !getCloudUrl() && u.toLowerCase() !== 'admin')
-              ? 'Firebase not connected on this device yet — update DEFAULT_FIREBASE_CONFIG in GitHub index.html or open the Device Link from Settings.'
+              ? 'Firebase not connected on this device yet — open the Device Link from Admin Settings.'
               : 'Invalid username or password. Please try again.';
           }
           errBox.classList.remove('hidden');
@@ -2877,6 +2842,66 @@ function doPost(e) {
         el.classList.toggle('hidden', !editor);
       });
     }
+
+    // =========================================================================
+    // NAVIGATION TABS
+    // =========================================================================
+    let activeTabId = 'dashboard';
+
+    const TAB_TITLES = {
+      dashboard: 'Dashboard',
+      monthly: 'Monthly Contribution Sheet',
+      transactions: 'Transactions Ledger',
+      members: 'Squad & Club Members',
+      users: 'Users & Permissions',
+      settings: 'Settings & Backup'
+    };
+
+    function switchTab(tabId) {
+      if ((tabId === 'users' || tabId === 'settings') && !isAdmin()) {
+        tabId = 'dashboard';
+      }
+      activeTabId = tabId;
+
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      const headerTitle = document.getElementById('header-page-title');
+      if (headerTitle) headerTitle.textContent = TAB_TITLES[tabId] || 'Dashboard';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-gold-500 text-navy-950 shadow-sm transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition';
+        if (btn.dataset.tab === 'users' || btn.dataset.tab === 'settings') {
+          btn.classList.add('admin-only');
+          if (!isAdmin()) btn.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-bold text-gold-400'
+          : 'mobile-nav-btn flex-1 min-w-0 flex flex-col items-center gap-0.5 px-0.5 py-1 rounded-lg text-[9px] font-medium text-slate-400';
+        if (btn.dataset.tab === 'users' || btn.dataset.tab === 'settings') {
+          btn.classList.add('admin-only');
+          if (!isAdmin()) btn.classList.add('hidden');
+        }
+      });
+
+      if (tabId === 'dashboard') setTimeout(renderCharts, 30);
+      if (tabId === 'monthly') renderMonthlySheet();
+      if (tabId === 'transactions') renderTransactions();
+      if (tabId === 'members') renderMembers();
+      if (tabId === 'users') renderUsers();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
 
     // =========================================================================
     // CORE-COMMITTEE GROUP & AUTOMATED / MANUAL FINANCIAL REPORTS
