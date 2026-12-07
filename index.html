@@ -56,8 +56,19 @@
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- White-Screen Error Guard -->
+  <!-- Early Global Image Fallback Guard + White-Screen Error Guard -->
   <script>
+    window.handleGalleryImageError = function (imgEl) {
+      if (!imgEl) return;
+      var fb = imgEl.dataset ? imgEl.dataset.fallback : '';
+      if (fb && imgEl.src !== fb) {
+        imgEl.src = fb;
+        imgEl.dataset.fallback = '';
+      } else if (imgEl.classList) {
+        imgEl.classList.remove('opacity-0');
+      }
+    };
+
     window.__RS_BOOT_ERRORS__ = [];
     window.addEventListener('error', function (ev) {
       if (ev && ev.message) {
@@ -302,194 +313,276 @@
         </div>
 
         <!-- =============================================================== -->
-        <!-- TAB 1: DASHBOARD                                                -->
+        <!-- TAB 1: DASHBOARD (GRAFANA-STYLE TELEMETRY LAYOUT)               -->
         <!-- =============================================================== -->
-        <section id="tab-dashboard" class="tab-section relative z-10 space-y-6">
-          <div class="relative z-10 space-y-6">
-            <!-- Hero Banner with Crisp Club Crest & Theme Palette -->
-            <div id="dash-hero-banner" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 via-slate-900 to-navy-900 text-white p-5 sm:p-6 shadow-lg border border-slate-800">
-              <div id="dash-hero-bg-logo" aria-hidden="true" class="pointer-events-none select-none absolute -right-4 -bottom-6 w-48 h-48 sm:w-64 sm:h-64 opacity-30 flex items-center justify-center"></div>
-              <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-transparent"></div>
+        <section id="tab-dashboard" class="tab-section relative z-10 space-y-5">
+          <div class="relative z-10 space-y-5">
+
+            <!-- Grafana Top Telemetry Command Bar & Hero Panel -->
+            <div id="dash-hero-banner" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-slate-900 to-navy-950 text-white p-4 sm:p-5 shadow-lg border border-slate-800">
+              <div id="dash-hero-bg-logo" aria-hidden="true" class="pointer-events-none select-none absolute -right-4 -bottom-6 w-44 h-44 sm:w-56 sm:h-56 opacity-25 flex items-center justify-center"></div>
+              <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/85 to-transparent"></div>
 
               <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-4 min-w-0">
-                  <div id="dash-hero-crest-badge" class="hidden sm:flex w-16 h-16 rounded-2xl bg-navy-900/90 border-2 border-gold-500/50 shadow-xl overflow-hidden items-center justify-center shrink-0"></div>
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div id="dash-hero-crest-badge" class="hidden sm:flex w-14 h-14 rounded-xl bg-navy-900/90 border border-gold-500/50 shadow-lg overflow-hidden items-center justify-center shrink-0"></div>
                   <div class="space-y-1 min-w-0">
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-[10px] font-bold uppercase tracking-widest text-gold-400">
-                      <span id="dash-hero-club-name">Royal Strikers</span>
-                      <span>•</span>
-                      <span>Treasury &amp; Analytics</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        LIVE TELEMETRY
+                      </span>
+                      <span class="text-[11px] font-bold uppercase tracking-widest text-gold-400" id="dash-hero-club-name">Royal Strikers</span>
                     </div>
-                    <h2 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">Club Financial Overview</h2>
-                    <p id="dash-hero-subtitle" class="text-xs text-slate-300">Live treasury balance, month-over-month comparisons, collections &amp; squad insights.</p>
+                    <h2 class="text-base sm:text-xl font-extrabold text-white tracking-tight">Treasury &amp; Squad Observability Board</h2>
+                    <p id="dash-hero-subtitle" class="text-[11px] text-slate-400">Real-time cashflow panels, collection gauges, month-over-month deltas &amp; squad metrics.</p>
                   </div>
                 </div>
-                <div class="editor-only flex flex-wrap gap-2">
+
+                <!-- Quick Command Pills -->
+                <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="openTransactionModal('income')"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shadow-sm transition">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    <span>Add Income</span>
+                    class="editor-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-pitch-600 hover:bg-pitch-500 text-white text-xs font-bold shadow-sm transition">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    <span>Income</span>
+                  </button>
+                  <button type="button" onclick="openMatchSplitModal()"
+                    class="editor-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold shadow-sm transition">
+                    <i data-lucide="split" class="w-3.5 h-3.5"></i>
+                    <span>Match Split</span>
                   </button>
                   <button type="button" onclick="openTransactionModal('expense')"
-                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-sm transition">
-                    <i data-lucide="minus-circle" class="w-4 h-4"></i>
-                    <span>Add Expense</span>
+                    class="editor-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-sm transition">
+                    <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i>
+                    <span>Expense</span>
+                  </button>
+                  <button type="button" onclick="switchTab('grounds')"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-bold transition">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold-400"></i>
+                    <span>Grounds</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- 4 KPI Cards -->
+            <!-- Row 1: 4 Grafana Stat Panels with Top Status Accent & Sparkline -->
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div class="bg-navy-950/95 backdrop-blur-sm text-white rounded-2xl p-5 shadow-md border border-slate-800">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Club Balance</span>
-                  <div class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center">
-                    <i data-lucide="wallet" class="w-4 h-4"></i>
-                  </div>
+              <!-- Stat Panel 1: Treasury Balance -->
+              <div id="kpi-balance-card" class="grafana-panel relative overflow-hidden bg-navy-950/95 backdrop-blur-md text-white rounded-xl border border-slate-800 border-t-2 border-t-gold-500 shadow-md flex flex-col justify-between">
+                <div class="px-4 py-2.5 border-b border-slate-800/80 flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+                    <span>Treasury Balance</span>
+                  </span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gold-500/15 text-gold-400">NET</span>
                 </div>
-                <div id="kpi-balance" class="text-2xl sm:text-3xl font-extrabold text-white">₹0</div>
-                <p id="kpi-balance-sub" class="text-[11px] text-slate-400 mt-1">Net available treasury</p>
-              </div>
-
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Collected</span>
-                  <div class="w-9 h-9 rounded-xl bg-emerald-50 text-pitch-600 flex items-center justify-center">
-                    <i data-lucide="trending-up" class="w-4 h-4"></i>
-                  </div>
-                </div>
-                <div id="kpi-income" class="text-2xl sm:text-3xl font-extrabold text-pitch-600">₹0</div>
-                <p id="kpi-income-sub" class="text-[11px] text-slate-400 mt-1">Monthly dues &amp; contributions</p>
-              </div>
-
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Club Spend</span>
-                  <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                    <i data-lucide="trending-down" class="w-4 h-4"></i>
-                  </div>
-                </div>
-                <div id="kpi-expense" class="text-2xl sm:text-3xl font-extrabold text-rose-600">₹0</div>
-                <p id="kpi-expense-sub" class="text-[11px] text-slate-400 mt-1">Grounds, gear &amp; match costs</p>
-              </div>
-
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-3">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Active Squad Members</span>
-                  <div class="w-9 h-9 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                  </div>
-                </div>
-                <div id="kpi-active-members" class="text-2xl sm:text-3xl font-extrabold text-navy-950">0</div>
-                <p id="kpi-active-members-sub" class="text-[11px] text-slate-400 mt-1">0 total registered members</p>
-              </div>
-            </div>
-
-            <!-- Month-over-Month Comparison Strip -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-                <div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">This Month Income vs Last Month</div>
-                  <div id="mom-income-val" class="text-base font-extrabold text-navy-950 mt-0.5">₹0</div>
-                </div>
-                <span id="mom-income-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">—</span>
-              </div>
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-                <div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">This Month Expense vs Last Month</div>
-                  <div id="mom-expense-val" class="text-base font-extrabold text-navy-950 mt-0.5">₹0</div>
-                </div>
-                <span id="mom-expense-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">—</span>
-              </div>
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
-                <div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">This Month Net Cashflow</div>
-                  <div id="mom-net-val" class="text-base font-extrabold text-pitch-600 mt-0.5">₹0</div>
-                </div>
-                <span id="mom-net-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-pitch-600">Current Month</span>
-              </div>
-            </div>
-
-            <!-- Charts Row 1: Multi-Month Comparison (Income, Expense & Net Trend) + Expense Breakdown -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div class="lg:col-span-2 bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="p-4 flex items-end justify-between gap-2">
                   <div>
-                    <h3 class="font-bold text-navy-950 text-sm">Multi-Month Financial Comparison</h3>
-                    <p class="text-[11px] text-slate-400">Income vs. Expense bars with Net Monthly Savings trend line</p>
+                    <div id="kpi-balance" class="text-2xl sm:text-3xl font-black font-mono tabular-nums tracking-tight text-white">₹0</div>
+                    <p id="kpi-balance-sub" class="text-[11px] text-slate-400 mt-1">Available club reserve</p>
                   </div>
-                  <select id="chart-compare-range" onchange="renderCharts()" class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-navy-950">
-                    <option value="12" selected>Last 12 Months</option>
-                    <option value="6">Last 6 Months</option>
-                    <option value="year">Full Year (Jan–Dec)</option>
+                  <svg viewBox="0 0 80 28" class="w-20 h-7 text-gold-400/70 shrink-0" fill="none">
+                    <path d="M2 22 L18 18 L34 20 L50 11 L66 13 L78 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Stat Panel 2: Total Collected -->
+              <div class="grafana-panel relative overflow-hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-xl border border-slate-200/90 border-t-2 border-t-pitch-500 shadow-sm flex flex-col justify-between">
+                <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-pitch-500"></span>
+                    <span>Total Collected</span>
+                  </span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-pitch-600 font-bold">INFLOW</span>
+                </div>
+                <div class="p-4 flex items-end justify-between gap-2">
+                  <div>
+                    <div id="kpi-income" class="text-2xl sm:text-3xl font-black font-mono tabular-nums tracking-tight text-pitch-600">₹0</div>
+                    <p id="kpi-income-sub" class="text-[11px] text-slate-400 mt-1">Dues, splits &amp; sponsors</p>
+                  </div>
+                  <svg viewBox="0 0 80 28" class="w-20 h-7 text-pitch-500/75 shrink-0" fill="none">
+                    <path d="M2 24 L20 19 L36 15 L52 16 L66 8 L78 3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Stat Panel 3: Total Club Spend -->
+              <div class="grafana-panel relative overflow-hidden bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 border-t-2 border-t-rose-500 shadow-sm flex flex-col justify-between">
+                <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span>Total Club Spend</span>
+                  </span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 font-bold">OUTFLOW</span>
+                </div>
+                <div class="p-4 flex items-end justify-between gap-2">
+                  <div>
+                    <div id="kpi-expense" class="text-2xl sm:text-3xl font-black font-mono tabular-nums tracking-tight text-rose-600">₹0</div>
+                    <p id="kpi-expense-sub" class="text-[11px] text-slate-400 mt-1">Grounds, gear &amp; match fees</p>
+                  </div>
+                  <svg viewBox="0 0 80 28" class="w-20 h-7 text-rose-500/75 shrink-0" fill="none">
+                    <path d="M2 10 L18 14 L34 9 L50 18 L66 15 L78 22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Stat Panel 4: Squad & Collection Health Gauge -->
+              <div class="grafana-panel relative overflow-hidden bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 border-t-2 border-t-sky-500 shadow-sm flex flex-col justify-between">
+                <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <span>Active Squad &amp; Dues</span>
+                  </span>
+                  <span id="kpi-dues-rate-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-bold">0% PAID</span>
+                </div>
+                <div class="p-4 space-y-2">
+                  <div class="flex items-baseline justify-between">
+                    <div id="kpi-active-members" class="text-2xl sm:text-3xl font-black font-mono tabular-nums text-navy-950">0</div>
+                    <span id="kpi-active-members-sub" class="text-[11px] text-slate-400">0 registered</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div id="kpi-dues-gauge-bar" class="h-full bg-gradient-to-r from-sky-500 to-pitch-500 transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: 3 Grafana Delta Telemetry Panels (Month-over-Month) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Monthly Inflow Delta</span>
+                  <span id="mom-income-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-600">—</span>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                  <div id="mom-income-val" class="text-sm sm:text-base font-extrabold font-mono tabular-nums text-navy-950">₹0 vs ₹0</div>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 text-pitch-600"></i>
+                </div>
+              </div>
+
+              <div class="grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Monthly Spend Delta</span>
+                  <span id="mom-expense-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-600">—</span>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                  <div id="mom-expense-val" class="text-sm sm:text-base font-extrabold font-mono tabular-nums text-navy-950">₹0 vs ₹0</div>
+                  <i data-lucide="activity" class="w-4 h-4 text-rose-500"></i>
+                </div>
+              </div>
+
+              <div class="grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="px-4 py-2 bg-slate-50/80 border-b border-slate-100 flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Current Month Net Cashflow</span>
+                  <span id="mom-net-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-50 text-pitch-600">Current</span>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                  <div id="mom-net-val" class="text-sm sm:text-base font-extrabold font-mono tabular-nums text-pitch-600">₹0</div>
+                  <i data-lucide="bar-chart-3" class="w-4 h-4 text-gold-500"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: Time-Series Cashflow Panel (8 cols) + Expense Distribution Panel (4 cols) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-8 grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-pitch-500"></span>
+                    <h3 class="font-bold text-navy-950 text-xs sm:text-sm">Cashflow Time-Series (Income, Expense &amp; Net Trend)</h3>
+                  </div>
+                  <select id="chart-compare-range" onchange="renderCharts()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-mono font-bold text-navy-950 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    <option value="12" selected>Range: 12M</option>
+                    <option value="6">Range: 6M</option>
+                    <option value="year">Range: Full Year</option>
                   </select>
                 </div>
-                <div class="relative h-72 w-full">
-                  <canvas id="chart-monthly"></canvas>
+                <div class="p-4 flex-1">
+                  <div class="relative h-72 w-full">
+                    <canvas id="chart-monthly"></canvas>
+                  </div>
                 </div>
               </div>
 
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 class="font-bold text-navy-950 text-sm">Expense Breakdown</h3>
-                    <p class="text-[11px] text-slate-400">Distribution by spend category</p>
+              <div class="lg:col-span-4 grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <h3 class="font-bold text-navy-950 text-xs sm:text-sm">Spend Distribution</h3>
                   </div>
+                  <span class="text-[10px] font-mono text-slate-400">BY CATEGORY</span>
                 </div>
-                <div class="relative h-72 w-full">
-                  <canvas id="chart-categories"></canvas>
+                <div class="p-4 flex-1">
+                  <div class="relative h-72 w-full">
+                    <canvas id="chart-categories"></canvas>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Charts Row 2: Monthly Dues Collection Comparison + Payment Mode Breakdown -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div class="lg:col-span-2 bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 class="font-bold text-navy-950 text-sm">Monthly Dues Collected vs. Pending (<span id="chart-dues-year-label">2026</span>)</h3>
-                    <p class="text-[11px] text-slate-400">Month-by-month squad collection comparison</p>
+            <!-- Row 4: Monthly Dues Stacked Telemetry (8 cols) + Payment Channel Split (4 cols) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-8 grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-gold-500"></span>
+                    <h3 class="font-bold text-navy-950 text-xs sm:text-sm">Monthly Dues Telemetry — Collected vs. Pending (<span id="chart-dues-year-label">2026</span>)</h3>
                   </div>
+                  <button type="button" onclick="switchTab('monthly')" class="text-[11px] font-bold text-gold-600 hover:underline">Open Sheet →</button>
                 </div>
-                <div class="relative h-64 w-full">
-                  <canvas id="chart-dues-monthly"></canvas>
+                <div class="p-4 flex-1">
+                  <div class="relative h-64 w-full">
+                    <canvas id="chart-dues-monthly"></canvas>
+                  </div>
                 </div>
               </div>
 
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 class="font-bold text-navy-950 text-sm">Payment Modes</h3>
-                    <p class="text-[11px] text-slate-400">UPI vs. Cash vs. Bank Transfer</p>
+              <div class="lg:col-span-4 grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <h3 class="font-bold text-navy-950 text-xs sm:text-sm">Payment Channels</h3>
                   </div>
+                  <span class="text-[10px] font-mono text-slate-400">UPI / CASH / BANK</span>
                 </div>
-                <div class="relative h-64 w-full">
-                  <canvas id="chart-modes"></canvas>
+                <div class="p-4 flex-1">
+                  <div class="relative h-64 w-full">
+                    <canvas id="chart-modes"></canvas>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Charts Row 3: Individual Member Contributions + Recent Transactions -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-4">
-                  <h3 class="font-bold text-navy-950 text-sm">Individual Member Contributions</h3>
-                  <span class="text-[11px] text-slate-400">Top contributors</span>
+            <!-- Row 5: Top Contributors Leaderboard Panel (6 cols) + Live Ledger Stream Panel (6 cols) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-6 grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <h3 class="font-bold text-navy-950 text-xs sm:text-sm">Squad Contribution Leaderboard</h3>
+                  </div>
+                  <span class="text-[10px] font-mono text-slate-400">TOP 8 MEMBERS</span>
                 </div>
-                <div class="relative h-64 w-full">
-                  <canvas id="chart-members"></canvas>
+                <div class="p-4 flex-1">
+                  <div class="relative h-64 w-full">
+                    <canvas id="chart-members"></canvas>
+                  </div>
                 </div>
               </div>
 
-              <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col">
-                <div class="flex items-center justify-between mb-4">
-                  <h3 class="font-bold text-navy-950 text-sm">Recent Transactions</h3>
-                  <button type="button" onclick="switchTab('transactions')" class="text-xs font-bold text-gold-600 hover:underline">View All</button>
+              <div class="lg:col-span-6 grafana-panel bg-white/95 backdrop-blur-md rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+                <div class="px-4 py-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <h3 class="font-bold text-navy-950 text-xs sm:text-sm">Live Ledger Event Stream</h3>
+                  </div>
+                  <button type="button" onclick="switchTab('transactions')" class="text-[11px] font-bold text-gold-600 hover:underline">Full Ledger →</button>
                 </div>
-                <div id="recent-tx-list" class="space-y-2.5 flex-1 overflow-y-auto max-h-64"></div>
+                <div id="recent-tx-list" class="p-4 space-y-2 flex-1 overflow-y-auto max-h-72"></div>
               </div>
             </div>
+
           </div>
         </section>
 
@@ -709,8 +802,8 @@
               <h2 class="text-base sm:text-lg font-extrabold text-navy-950">Grounds &amp; Turfs Directory</h2>
               <p class="text-xs text-slate-500">Permanent club directory of grounds, turfs, locations &amp; booking contacts for current and future squad members.</p>
             </div>
-            <div class="editor-only flex flex-wrap gap-2">
-              <button type="button" onclick="exportGroundsCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/90 border border-slate-200 hover:bg-slate-50 text-navy-950 text-xs font-bold transition">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportGroundsCSV()" class="editor-only inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/90 border border-slate-200 hover:bg-slate-50 text-navy-950 text-xs font-bold transition">
                 <i data-lucide="download" class="w-4 h-4"></i> Export CSV
               </button>
               <button type="button" onclick="openGroundModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">
@@ -1048,11 +1141,13 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Dashboard Banner Theme</label>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Portal &amp; Dashboard Theme</label>
                     <select id="set-hero-theme" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500">
                       <option value="navy-gold">Royal Navy &amp; Gold (Default)</option>
                       <option value="emerald-pitch">Emerald Stadium Pitch</option>
-                      <option value="midnight-slate">Midnight Carbon</option>
+                      <option value="floodlight-dark">Floodlight Night Match (Dark UI)</option>
+                      <option value="crimson-gold">Championship Crimson &amp; Gold</option>
+                      <option value="ocean-pro">Oceanic Teal &amp; Navy</option>
                     </select>
                   </div>
                   <div>
@@ -1862,7 +1957,7 @@
               <input type="radio" name="usr-role" value="readonly" class="mt-0.5 text-sky-600 focus:ring-sky-500" />
               <div class="text-xs">
                 <div class="font-bold text-navy-950">Read-Only</div>
-                <div class="text-[11px] text-slate-500">Strict View-Only access (No edits, no exports)</div>
+                <div class="text-[11px] text-slate-500">View-Only for funds &amp; dues, plus permission to add/edit Grounds &amp; Turfs</div>
               </div>
             </label>
           </div>
@@ -3317,11 +3412,21 @@ function doPost(e) {
     function isAdmin() { return currentUser && currentUser.role === 'admin'; }
     function canEdit() { return currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor'); }
     function isReadOnly() { return currentUser && currentUser.role === 'readonly'; }
+    function canManageGrounds() { return Boolean(currentUser); }
 
     function getRoleBadgeHTML(role) {
       if (role === 'admin') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-500/20 text-gold-400 border border-gold-500/40">Admin</span>`;
-      if (role === 'editor') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pitch-500/20 text-pitch-500 border border-pitch-500/40">Read-Write / Editor</span>`;
-      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-400 border border-sky-500/40">Read-Only</span>`;
+      return Boolean(groundObj && groundObj.createdByUserId && groundObj.createdByUserId === currentUser.id);
+    }
+
+    function getRoleBadgeHTML(role) {
+      if (role === 'admin') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-500/20 text-gold-400 border border-gold-500/40">Admin</span>`;
+      }
+      if (role === 'editor') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-pitch-500/20 text-pitch-500 border border-pitch-500/40">Editor</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-400 border border-sky-500/40">Read-Only</span>`;
     }
 
     function showToast(msg, type = 'success') {
@@ -3375,13 +3480,39 @@ function doPost(e) {
 
     function applyHeroTheme(themeKey) {
       const banner = document.getElementById('dash-hero-banner');
+      const bodyEl = document.body;
+      const kpiBalCard = document.getElementById('kpi-balance-card') || document.getElementById('kpi-balance')?.closest('div');
+
+      if (bodyEl) {
+        if (themeKey === 'floodlight-dark') {
+          bodyEl.className = 'bg-slate-950 text-slate-100 antialiased min-h-screen transition-colors duration-300';
+        } else if (themeKey === 'emerald-pitch') {
+          bodyEl.className = 'bg-emerald-50/40 text-slate-900 antialiased min-h-screen transition-colors duration-300';
+        } else if (themeKey === 'crimson-gold') {
+          bodyEl.className = 'bg-amber-50/35 text-slate-900 antialiased min-h-screen transition-colors duration-300';
+        } else if (themeKey === 'ocean-pro') {
+          bodyEl.className = 'bg-sky-50/45 text-slate-900 antialiased min-h-screen transition-colors duration-300';
+        } else {
+          bodyEl.className = 'bg-slate-100 text-slate-900 antialiased min-h-screen transition-colors duration-300';
+        }
+      }
+
       if (!banner) return;
       if (themeKey === 'emerald-pitch') {
-        banner.className = 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-950 to-navy-950 text-white p-5 sm:p-6 shadow-lg border border-emerald-800/70';
-      } else if (themeKey === 'midnight-slate') {
-        banner.className = 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-black via-slate-900 to-slate-950 text-white p-5 sm:p-6 shadow-lg border border-slate-800';
+        banner.className = 'relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-950 text-white p-4 sm:p-5 shadow-lg border border-emerald-700/60';
+        if (kpiBalCard) kpiBalCard.className = 'grafana-panel relative overflow-hidden bg-gradient-to-br from-emerald-950 to-teal-950 text-white rounded-xl border border-emerald-800 border-t-2 border-t-emerald-400 shadow-md flex flex-col justify-between';
+      } else if (themeKey === 'floodlight-dark') {
+        banner.className = 'relative overflow-hidden rounded-2xl bg-gradient-to-r from-black via-slate-900 to-indigo-950 text-white p-4 sm:p-5 shadow-lg border border-indigo-500/30';
+        if (kpiBalCard) kpiBalCard.className = 'grafana-panel relative overflow-hidden bg-gradient-to-br from-slate-950 to-indigo-950 text-white rounded-xl border border-indigo-500/30 border-t-2 border-t-indigo-400 shadow-md flex flex-col justify-between';
+      } else if (themeKey === 'crimson-gold') {
+        banner.className = 'relative overflow-hidden rounded-2xl bg-gradient-to-r from-rose-950 via-red-950 to-navy-950 text-white p-4 sm:p-5 shadow-lg border border-amber-500/40';
+        if (kpiBalCard) kpiBalCard.className = 'grafana-panel relative overflow-hidden bg-gradient-to-br from-rose-950 to-navy-950 text-white rounded-xl border border-amber-500/30 border-t-2 border-t-gold-400 shadow-md flex flex-col justify-between';
+      } else if (themeKey === 'ocean-pro') {
+        banner.className = 'relative overflow-hidden rounded-2xl bg-gradient-to-r from-sky-950 via-cyan-950 to-navy-950 text-white p-4 sm:p-5 shadow-lg border border-cyan-700/50';
+        if (kpiBalCard) kpiBalCard.className = 'grafana-panel relative overflow-hidden bg-gradient-to-br from-sky-950 to-navy-950 text-white rounded-xl border border-cyan-800 border-t-2 border-t-cyan-400 shadow-md flex flex-col justify-between';
       } else {
-        banner.className = 'relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 via-slate-900 to-navy-900 text-white p-5 sm:p-6 shadow-lg border border-slate-800';
+        banner.className = 'relative overflow-hidden rounded-2xl bg-gradient-to-r from-navy-950 via-slate-900 to-navy-950 text-white p-4 sm:p-5 shadow-lg border border-slate-800';
+        if (kpiBalCard) kpiBalCard.className = 'grafana-panel relative overflow-hidden bg-navy-950/95 backdrop-blur-md text-white rounded-xl border border-slate-800 border-t-2 border-t-gold-500 shadow-md flex flex-col justify-between';
       }
     }
 
@@ -3644,60 +3775,66 @@ function doPost(e) {
       const periodNet = roundMoney(periodIncome - periodExpense);
 
       const activeMembers = db.members.filter(m => m.status === 'Active');
-      const upToMo = periodType === 'annual' ? 11 : month;
-      let duesCollected = 0;
-      let duesPending = 0;
+      let expectedDues = 0;
+      let collectedDues = 0;
       activeMembers.forEach(m => {
+        const fee = getMemberFee(m);
         if (periodType === 'annual') {
-          const st = getMemberYearStats(m, year, upToMo);
-          duesCollected = roundMoney(duesCollected + st.yearPaid);
-          duesPending = roundMoney(duesPending + st.yearPending);
+          expectedDues = roundMoney(expectedDues + fee * 12);
+          for (let mo = 0; mo < 12; mo++) {
+            const entry = db.monthlyContributions[`${m.id}_${year}_${mo}`];
+            if (entry) collectedDues = roundMoney(collectedDues + roundMoney(entry.amount));
+          }
         } else {
-          const fee = getMemberFee(m);
+          expectedDues = roundMoney(expectedDues + fee);
           const entry = db.monthlyContributions[`${m.id}_${year}_${month}`];
-          const paid = entry ? roundMoney(entry.amount) : 0;
-          duesCollected = roundMoney(duesCollected + paid);
-          if (paid < fee) duesPending = roundMoney(duesPending + (fee - paid));
+          if (entry) collectedDues = roundMoney(collectedDues + roundMoney(entry.amount));
         }
       });
+      const pendingDues = roundMoney(Math.max(0, expectedDues - collectedDues));
 
-      const periodLabel = periodType === 'annual' ? `Annual Financial Statement (${year})` : `Monthly Financial Report (${MONTHS[month]} ${year})`;
+      const periodLabel = periodType === 'annual' ? `Annual Report (${year})` : `Monthly Report (${MONTHS[month]} ${year})`;
+      const reportTitle = `${clubName} — ${periodLabel}`;
       const reportBody = [
-        `Club: ${clubName}`,
-        `Period: ${periodLabel}`,
-        `Generated On: ${new Date().toLocaleString()}`,
-        `----------------------------------------`,
-        `Period Total Income: ${formatINR(periodIncome)}`,
-        `Period Total Expense: ${formatINR(periodExpense)}`,
-        `Period Net Cashflow: ${formatINR(periodNet)}`,
-        `----------------------------------------`,
-        `Monthly Dues Collected: ${formatINR(duesCollected)}`,
-        `Monthly Dues Pending: ${formatINR(duesPending)}`,
-        `Active Squad Members: ${activeMembers.length}`,
-        `----------------------------------------`,
-        `Current Club Treasury Balance: ${formatINR(treasuryBalance)}`
+        `📊 ${clubName.toUpperCase()} — ${periodLabel.toUpperCase()}`,
+        `Generated: ${new Date().toLocaleString()}`,
+        `────────────────────────────────────────`,
+        `1. TREASURY SNAPSHOT`,
+        `• Current Available Club Balance : ${formatINR(treasuryBalance)}`,
+        `• All-Time Collected             : ${formatINR(totalIncomeAll)}`,
+        `• All-Time Club Spend            : ${formatINR(totalExpenseAll)}`,
+        ``,
+        `2. ${periodLabel.toUpperCase()} CASHFLOW`,
+        `• Period Income                  : ${formatINR(periodIncome)}`,
+        `• Period Expense                 : ${formatINR(periodExpense)}`,
+        `• Net Cashflow                   : ${periodNet >= 0 ? '+' : ''}${formatINR(periodNet)}`,
+        ``,
+        `3. SQUAD MONTHLY DUES (${periodType === 'annual' ? year : MONTHS[month] + ' ' + year})`,
+        `• Active Squad Members           : ${activeMembers.length}`,
+        `• Expected Dues                  : ${formatINR(expectedDues)}`,
+        `• Collected Dues                 : ${formatINR(collectedDues)}`,
+        `• Pending Dues                   : ${formatINR(pendingDues)}`,
+        `────────────────────────────────────────`
       ].join('\n');
 
-      return {
-        subject: `${clubName} — ${periodLabel}`,
-        reportTitle: periodLabel,
-        reportBody
-      };
+      return { reportTitle, reportBody, periodLabel };
     }
 
     async function sendFinancialReportToCommittee(periodType = 'monthly', isManual = true, targetYear = null, targetMonth = null) {
       ensureSettingsDefaults();
-      const recipients = (db.settings.coreCommittee.recipients || []).map(r => r.email).filter(Boolean);
-      if (!recipients.length) {
-        if (isManual) showToast('Add at least one email to the Core-Committee group first.', 'error');
+      const cc = db.settings.coreCommittee;
+      const emails = (cc.recipients || []).map(r => r.email).filter(Boolean);
+
+      if (!emails.length) {
+        if (isManual) showToast('Add at least one recipient in the Core-Committee group first.', 'error');
         return false;
       }
       if (!db.settings.gasWebhookUrl) {
-        if (isManual) showToast('Connect your Google Apps Script Web App URL in Settings first.', 'error');
+        if (isManual) showToast('Connect your Google Apps Script Web App URL below first.', 'error');
         return false;
       }
 
-      const report = buildFinancialReportPayload(periodType, targetYear, targetMonth);
+      const { reportTitle, reportBody } = buildFinancialReportPayload(periodType, targetYear, targetMonth);
       try {
         await fetch(db.settings.gasWebhookUrl, {
           method: 'POST',
@@ -3705,64 +3842,50 @@ function doPost(e) {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'send_report',
-            to: recipients.join(','),
-            subject: report.subject,
+            to: emails.join(','),
+            subject: reportTitle,
             clubName: db.settings.clubName || 'Royal Strikers Cricket Club',
-            reportTitle: report.reportTitle,
-            reportBody: report.reportBody
+            reportTitle,
+            reportBody
           })
         });
-        const ts = new Date().toLocaleString();
-        db.settings.coreCommittee.lastSentSummary = `${report.reportTitle} → ${recipients.length} recipient(s) on ${ts}`;
+        const ts = new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        cc.lastSentSummary = `${reportTitle} → ${emails.length} recipient(s) (${ts})`;
         saveDB();
         renderCoreCommitteeUI();
-        if (isManual) showToast(`${report.reportTitle} emailed to Core-Committee (${recipients.length})!`);
+        if (isManual) showToast(`Sent "${reportTitle}" to ${emails.length} committee member(s)!`);
         return true;
       } catch (err) {
-        if (isManual) showToast('Failed to send report via Apps Script.', 'error');
+        if (isManual) showToast('Failed to dispatch report email.', 'error');
         return false;
       }
     }
 
     function shareReportOnWhatsApp(periodType = 'monthly') {
-      const report = buildFinancialReportPayload(periodType);
-      const url = `https://wa.me/?text=${encodeURIComponent(report.reportBody)}`;
-      window.open(url, '_blank');
+      const { reportBody } = buildFinancialReportPayload(periodType);
+      window.open(`https://wa.me/?text=${encodeURIComponent(reportBody)}`, '_blank');
       showToast('Opened WhatsApp with financial summary!');
     }
 
     async function checkAndRunScheduledCommitteeReports() {
-      if (!db || !db.settings || !db.settings.coreCommittee || !db.settings.gasWebhookUrl) return;
+      if (!db || !db.settings || !db.settings.coreCommittee) return;
       const cc = db.settings.coreCommittee;
-      if (!(cc.recipients || []).length) return;
+      if (!db.settings.gasWebhookUrl || !(cc.recipients || []).length) return;
 
       const now = new Date();
-      const curYear = now.getFullYear();
-      const curMonth = now.getMonth();
-
-      // Auto-send previous month's report when a new month starts
-      if (cc.autoMonthly) {
-        const prevMonth = curMonth === 0 ? 11 : curMonth - 1;
-        const prevYear = curMonth === 0 ? curYear - 1 : curYear;
-        const prevKey = `${prevYear}-${String(prevMonth + 1).padStart(2, '0')}`;
-        if (cc.lastMonthlySentKey !== prevKey && db.transactions.some(t => (t.date || '').startsWith(prevKey))) {
-          const ok = await sendFinancialReportToCommittee('monthly', false, prevYear, prevMonth);
-          if (ok) {
-            cc.lastMonthlySentKey = prevKey;
-            saveDB();
-          }
+      if (cc.autoMonthly !== false && now.getDate() === 1) {
+        const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const key = `${prev.getFullYear()}-${prev.getMonth()}`;
+        if (cc.lastMonthlySentKey !== key) {
+          const ok = await sendFinancialReportToCommittee('monthly', false, prev.getFullYear(), prev.getMonth());
+          if (ok) { cc.lastMonthlySentKey = key; saveDB(); }
         }
       }
-
-      // Auto-send previous year's annual report in January
-      if (cc.autoAnnual && curMonth === 0) {
-        const prevYearStr = String(curYear - 1);
-        if (cc.lastAnnualSentYear !== prevYearStr && db.transactions.some(t => (t.date || '').startsWith(prevYearStr))) {
-          const ok = await sendFinancialReportToCommittee('annual', false, curYear - 1, 11);
-          if (ok) {
-            cc.lastAnnualSentYear = prevYearStr;
-            saveDB();
-          }
+      if (cc.autoAnnual !== false && now.getMonth() === 0 && now.getDate() <= 3) {
+        const prevYr = String(now.getFullYear() - 1);
+        if (cc.lastAnnualSentYear !== prevYr) {
+          const ok = await sendFinancialReportToCommittee('annual', false, now.getFullYear() - 1, null);
+          if (ok) { cc.lastAnnualSentYear = prevYr; saveDB(); }
         }
       }
     }
@@ -3847,7 +3970,7 @@ function doPost(e) {
       document.getElementById('app-shell').classList.remove('hidden');
 
       applyRolePermissions();
-      switchTab('dashboard');
+      switchTab(currentActiveTab || 'dashboard');
       renderAll();
 
       if (!isRestored) {
@@ -3966,7 +4089,6 @@ function doPost(e) {
 
     function logout(isIdleTimeout = false) {
       currentUser = null;
-      stopGalleryAutoplay();
       clearPersistedSession();
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
@@ -4007,12 +4129,13 @@ function doPost(e) {
       transactions: 'Transactions Ledger',
       members: 'Squad & Club Members',
       grounds: 'Grounds & Turfs Directory',
-      gallery: 'Club Gallery & Live Moments',
+      gallery: 'Club Gallery — Live Moments',
       users: 'Users & Permissions',
       settings: 'Settings & Backup'
     };
 
     function switchTab(tabId) {
+      if (!tabId) tabId = 'dashboard';
       if ((tabId === 'users' || tabId === 'settings') && !isAdmin()) {
         tabId = 'dashboard';
       }
@@ -4021,8 +4144,8 @@ function doPost(e) {
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabId}`);
       if (target) target.classList.remove('hidden');
-      const headerTitleEl = document.getElementById('header-page-title');
-      if (headerTitleEl) headerTitleEl.textContent = TAB_TITLES[tabId] || 'Dashboard';
+      const headerTitle = document.getElementById('header-page-title');
+      if (headerTitle) headerTitle.textContent = TAB_TITLES[tabId] || 'Dashboard';
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabId;
@@ -4046,7 +4169,7 @@ function doPost(e) {
         }
       });
 
-      if (tabId === 'dashboard') setTimeout(renderCharts, 50);
+      if (tabId === 'dashboard') setTimeout(renderCharts, 30);
       if (tabId === 'monthly') renderMonthlySheet();
       if (tabId === 'transactions') renderTransactions();
       if (tabId === 'members') renderMembers();
@@ -4054,11 +4177,9 @@ function doPost(e) {
       if (tabId === 'gallery') {
         renderGallery();
         if (!driveGalleryPhotos.length && getCloudUrl()) syncGalleryFromDrive(false);
-      } else {
-        stopGalleryAutoplay();
       }
       if (tabId === 'users') renderUsers();
-      if (tabId === 'settings') {
+      if (tabId === 'settings' && isAdmin()) {
         renderCoreCommitteeUI();
         runFullFinancialAudit(false);
       }
@@ -4066,17 +4187,18 @@ function doPost(e) {
     }
 
     document.addEventListener('click', (e) => {
-      const tabBtn = e.target.closest('[data-tab]');
-      if (tabBtn && tabBtn.dataset.tab) {
+      const tabTrigger = e.target.closest('[data-tab]');
+      if (tabTrigger && (tabTrigger.classList.contains('nav-btn') || tabTrigger.classList.contains('mobile-nav-btn'))) {
         e.preventDefault();
-        switchTab(tabBtn.dataset.tab);
+        switchTab(tabTrigger.dataset.tab);
       }
     });
 
     // =========================================================================
-    // MASTER RENDER, DASHBOARD KPIs & MULTI-MONTH COMPARISON CHARTS
+    // MASTER RENDER & DASHBOARD KPIs
     // =========================================================================
     function renderAll() {
+      normalizeAndReconcileDB();
       renderBranding();
       renderDashboard();
       renderMonthlySheet();
@@ -4086,8 +4208,8 @@ function doPost(e) {
       renderGrounds();
       renderGallery();
       if (isAdmin()) {
-        renderUsers();
         renderCoreCommitteeUI();
+        renderUsers();
         runFullFinancialAudit(false);
       }
       if (window.lucide) lucide.createIcons();
@@ -4101,16 +4223,36 @@ function doPost(e) {
         db.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + roundMoney(t.amount), 0)
       );
       const balance = roundMoney(totalIncome - totalExpense);
-      const activeCount = db.members.filter(m => m.status === 'Active').length;
+      const activeMembers = db.members.filter(m => m.status === 'Active');
+      const activeCount = activeMembers.length;
 
       document.getElementById('kpi-balance').textContent = formatINR(balance);
       document.getElementById('kpi-income').textContent = formatINR(totalIncome);
       document.getElementById('kpi-expense').textContent = formatINR(totalExpense);
       document.getElementById('kpi-active-members').textContent = activeCount;
-      document.getElementById('kpi-active-members-sub').textContent = `${db.members.length} total registered member${db.members.length === 1 ? '' : 's'}`;
+      document.getElementById('kpi-active-members-sub').textContent = `${db.members.length} registered`;
+
+      // Squad Dues Collection Gauge (Current Year up to Current Month)
+      const now = new Date();
+      const curYr = now.getFullYear();
+      const curMo = now.getMonth();
+      let yrExpected = 0;
+      let yrCollected = 0;
+      activeMembers.forEach(m => {
+        const fee = getMemberFee(m);
+        yrExpected = roundMoney(yrExpected + fee * (curMo + 1));
+        for (let mo = 0; mo <= curMo; mo++) {
+          const entry = db.monthlyContributions[`${m.id}_${curYr}_${mo}`];
+          if (entry) yrCollected = roundMoney(yrCollected + roundMoney(entry.amount));
+        }
+      });
+      const duesPct = yrExpected > 0 ? Math.min(100, Math.round((yrCollected / yrExpected) * 100)) : 0;
+      const rateBadge = document.getElementById('kpi-dues-rate-badge');
+      const gaugeBar = document.getElementById('kpi-dues-gauge-bar');
+      if (rateBadge) rateBadge.textContent = `${duesPct}% DUES PAID`;
+      if (gaugeBar) gaugeBar.style.width = `${duesPct}%`;
 
       // Month-over-Month Comparison Metrics
-      const now = new Date();
       const curKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       const prevKey = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
@@ -5960,7 +6102,7 @@ function doPost(e) {
             </div>
             <div class="text-sm font-bold text-navy-950">No grounds or turfs saved yet</div>
             <p class="text-xs text-slate-500 max-w-md mx-auto">Save your regular cricket grounds, box turfs, place details, and booking contact numbers here so every current and future squad member can reach them easily.</p>
-            ${canEdit() ? `
+            ${canManageGrounds() ? `
               <div class="pt-1">
                 <button type="button" onclick="openGroundModal()" class="px-4 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold transition">Add First Ground / Turf</button>
               </div>
@@ -6049,7 +6191,7 @@ function doPost(e) {
                 class="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
                 <i data-lucide="navigation" class="w-4 h-4"></i>
               </a>
-              ${canEdit() ? `
+              ${canManageGrounds() ? `
                 <button type="button" onclick="openGroundModal('${g.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600" title="Edit Ground"><i data-lucide="pencil" class="w-4 h-4"></i></button>
                 <button type="button" onclick="deleteGround('${g.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600" title="Delete Ground"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               ` : ''}
@@ -6061,7 +6203,7 @@ function doPost(e) {
     }
 
     function openGroundModal(editId = '') {
-      if (!canEdit()) return;
+      if (!canManageGrounds()) return;
       if (editId) {
         const g = (db.grounds || []).find(x => x.id === editId);
         if (!g) return;
@@ -6091,7 +6233,7 @@ function doPost(e) {
 
     document.getElementById('ground-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!canEdit()) return;
+      if (!canManageGrounds()) return;
       if (!Array.isArray(db.grounds)) db.grounds = [];
       const id = document.getElementById('gnd-id').value;
       const name = document.getElementById('gnd-name').value.trim();
@@ -6103,6 +6245,9 @@ function doPost(e) {
         return;
       }
 
+      const existing = id ? db.grounds.find(g => g.id === id) : null;
+      if (existing && !canEditSpecificGround(existing)) return;
+
       const obj = {
         id: id || ('gnd_' + Date.now()),
         name,
@@ -6112,6 +6257,8 @@ function doPost(e) {
         type: document.getElementById('gnd-type').value,
         mapUrl: document.getElementById('gnd-map-url').value.trim(),
         notes: document.getElementById('gnd-notes').value.trim(),
+        createdByUserId: existing ? existing.createdByUserId : (currentUser ? currentUser.id : ''),
+        createdByName: existing ? existing.createdByName : (currentUser ? currentUser.displayName : ''),
         updatedAt: Date.now()
       };
 
@@ -6129,7 +6276,7 @@ function doPost(e) {
     });
 
     function deleteGround(id) {
-      if (!canEdit()) return;
+      if (!canManageGrounds()) return;
       openConfirm('Remove Ground / Turf', 'Remove this ground/turf from the club directory?', () => {
         db.grounds = (db.grounds || []).filter(g => g.id !== id);
         saveDB();
@@ -6219,6 +6366,7 @@ function doPost(e) {
     }
 
     function handleGalleryImageError(imgEl) {
+      if (!imgEl) return;
       const fb = imgEl.dataset.fallback;
       if (fb && imgEl.src !== fb) {
         imgEl.src = fb;
@@ -6409,7 +6557,7 @@ function doPost(e) {
       if (window.lucide) lucide.createIcons();
     }
 
-    document.getElementById('gallery-add-form').addEventListener('submit', (e) => {
+    bindFormSubmit('gallery-add-form', (e) => {
       e.preventDefault();
       if (!canEdit()) return;
       const rawUrl = document.getElementById('gal-drive-url').value.trim();
@@ -6464,14 +6612,15 @@ function doPost(e) {
     const ROLE_DESCRIPTIONS = {
       admin: 'Full access (Users, Core-Committee, Branding, Cloud Sync & Backups)',
       editor: 'Add/Edit/Delete Transactions, Monthly Sheet, Receipts, Squad & CSV Exports',
-      readonly: 'Strict View-Only (Dashboard, Monthly Sheet, Ledger, Members — No Exports)'
+      readonly: 'View-Only for Funds & Dues + Add/Edit Grounds & Turfs'
     };
 
     function renderUsers() {
       const tbody = document.getElementById('users-tbody');
+      if (!tbody) return;
       const searchEl = document.getElementById('users-search');
       const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
-      const filteredUsers = db.users.filter(u =>
+      const filteredUsers = (db.users || []).filter(u =>
         !q ||
         (u.displayName || '').toLowerCase().includes(q) ||
         (u.username || '').toLowerCase().includes(q) ||
@@ -6508,20 +6657,22 @@ function doPost(e) {
         document.getElementById('usr-name').value = u.displayName;
         document.getElementById('usr-username').value = u.username;
         document.getElementById('usr-password').value = u.password;
-        document.querySelector(`input[name="usr-role"][value="${u.role}"]`).checked = true;
+        const roleInput = document.querySelector(`input[name="usr-role"][value="${u.role}"]`);
+        if (roleInput) roleInput.checked = true;
       } else {
         document.getElementById('user-modal-title').textContent = 'Create Login User';
         document.getElementById('usr-id').value = '';
         document.getElementById('usr-name').value = '';
         document.getElementById('usr-username').value = '';
         document.getElementById('usr-password').value = '';
-        document.querySelector('input[name="usr-role"][value="editor"]').checked = true;
+        const defaultRole = document.querySelector('input[name="usr-role"][value="editor"]');
+        if (defaultRole) defaultRole.checked = true;
       }
       document.getElementById('modal-user').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
 
-    document.getElementById('user-form').addEventListener('submit', async (e) => {
+    bindFormSubmit('user-form', async (e) => {
       e.preventDefault();
       if (!isAdmin()) return;
       const id = document.getElementById('usr-id').value;
